@@ -1,0 +1,610 @@
+=== MULTIPLE REGRESSION ANALYSIS REPORTS ===
+
+Repository: evaluated_angular_angular_issues_V2.jsonl
+Total Valid Observations: 29662
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:       resolution_hours   R-squared:                       0.019
+Model:                            OLS   Adj. R-squared:                  0.018
+Method:                 Least Squares   F-statistic:                     28.41
+Date:                Mon, 02 Nov 2026   Prob (F-statistic):           3.40e-18
+Time:                        11:36:24   Log-Likelihood:                -49854.
+No. Observations:                4502   AIC:                         9.972e+04
+Df Residuals:                    4498   BIC:                         9.974e+04
+Df Model:                           3                                         
+Covariance Type:            nonrobust                                         
+=================================================================================
+                    coef    std err          t      P>|t|      [0.025      0.975]
+---------------------------------------------------------------------------------
+Intercept      1.042e+04    232.559     44.823      0.000    9968.001    1.09e+04
+sentiment_z    -456.6456    232.700     -1.962      0.050    -912.852      -0.439
+comments_z     1797.4644    234.238      7.674      0.000    1338.242    2256.687
+body_length_z   872.4279    234.112      3.727      0.000     413.454    1331.402
+==============================================================================
+Omnibus:                     1702.809   Durbin-Watson:                   1.700
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):             5555.441
+Skew:                           1.964   Prob(JB):                         0.00
+Kurtosis:                       6.766   Cond. No.                         1.13
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+
+================================================================================
+
+Repository: evaluated_ClickHouse_ClickHouse_issues_V2.jsonl
+Total Valid Observations: 25513
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:       resolution_hours   R-squared:                       0.019
+Model:                            OLS   Adj. R-squared:                  0.019
+Method:                 Least Squares   F-statistic:                     40.04
+Date:                Mon, 02 Nov 2026   Prob (F-statistic):           1.29e-25
+Time:                        11:36:25   Log-Likelihood:                -61315.
+No. Observations:                6094   AIC:                         1.226e+05
+Df Residuals:                    6090   BIC:                         1.227e+05
+Df Model:                           3                                         
+Covariance Type:            nonrobust                                         
+=================================================================================
+                    coef    std err          t      P>|t|      [0.025      0.975]
+---------------------------------------------------------------------------------
+Intercept      2879.9721     72.633     39.651      0.000    2737.586    3022.358
+sentiment_z     -55.8463     72.701     -0.768      0.442    -198.367      86.674
+comments_z      703.4537     72.700      9.676      0.000     560.935     845.972
+body_length_z  -379.7398     72.673     -5.225      0.000    -522.205    -237.274
+==============================================================================
+Omnibus:                     4563.845   Durbin-Watson:                   1.849
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):            82362.647
+Skew:                           3.505   Prob(JB):                         0.00
+Kurtosis:                      19.590   Cond. No.                         1.05
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+
+================================================================================
+
+Repository: evaluated_grafana_grafana_issues_V2.jsonl
+Total Valid Observations: 41039
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:       resolution_hours   R-squared:                       0.036
+Model:                            OLS   Adj. R-squared:                  0.035
+Method:                 Least Squares   F-statistic:                     108.6
+Date:                Mon, 02 Nov 2026   Prob (F-statistic):           4.47e-69
+Time:                        11:36:25   Log-Likelihood:                -91446.
+No. Observations:                8853   AIC:                         1.829e+05
+Df Residuals:                    8849   BIC:                         1.829e+05
+Df Model:                           3                                         
+Covariance Type:            nonrobust                                         
+=================================================================================
+                    coef    std err          t      P>|t|      [0.025      0.975]
+---------------------------------------------------------------------------------
+Intercept      4010.5412     78.757     50.923      0.000    3856.160    4164.922
+sentiment_z     -47.5709     78.785     -0.604      0.546    -202.007     106.866
+comments_z     1405.0466     78.885     17.811      0.000    1250.414    1559.679
+body_length_z   145.2267     78.860      1.842      0.066      -9.357     299.811
+==============================================================================
+Omnibus:                     5734.872   Durbin-Watson:                   1.831
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):            68436.371
+Skew:                           3.011   Prob(JB):                         0.00
+Kurtosis:                      15.217   Cond. No.                         1.06
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+
+================================================================================
+
+Repository: evaluated_hashicorp_terraform_issues_V2.jsonl
+Total Valid Observations: 19280
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:       resolution_hours   R-squared:                       0.052
+Model:                            OLS   Adj. R-squared:                  0.051
+Method:                 Least Squares   F-statistic:                     175.0
+Date:                Mon, 02 Nov 2026   Prob (F-statistic):          1.75e-110
+Time:                        11:36:26   Log-Likelihood:                -96464.
+No. Observations:                9617   AIC:                         1.929e+05
+Df Residuals:                    9613   BIC:                         1.930e+05
+Df Model:                           3                                         
+Covariance Type:            nonrobust                                         
+=================================================================================
+                    coef    std err          t      P>|t|      [0.025      0.975]
+---------------------------------------------------------------------------------
+Intercept      2699.5210     56.050     48.163      0.000    2589.652    2809.390
+sentiment_z     -95.0742     56.066     -1.696      0.090    -204.975      14.827
+comments_z     1276.8169     56.070     22.772      0.000    1166.908    1386.726
+body_length_z   -51.7856     56.061     -0.924      0.356    -161.678      58.106
+==============================================================================
+Omnibus:                     6579.283   Durbin-Watson:                   1.833
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):            85889.312
+Skew:                           3.216   Prob(JB):                         0.00
+Kurtosis:                      16.151   Cond. No.                         1.03
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+
+================================================================================
+
+Repository: evaluated_material-components_material-components-android_issues_V2.jsonl
+Total Valid Observations: 2810
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:       resolution_hours   R-squared:                       0.038
+Model:                            OLS   Adj. R-squared:                  0.036
+Method:                 Least Squares   F-statistic:                     24.33
+Date:                Mon, 02 Nov 2026   Prob (F-statistic):           1.94e-15
+Time:                        11:36:26   Log-Likelihood:                -18751.
+No. Observations:                1856   AIC:                         3.751e+04
+Df Residuals:                    1852   BIC:                         3.753e+04
+Df Model:                           3                                         
+Covariance Type:            nonrobust                                         
+=================================================================================
+                    coef    std err          t      P>|t|      [0.025      0.975]
+---------------------------------------------------------------------------------
+Intercept      3332.2553    137.261     24.277      0.000    3063.054    3601.457
+sentiment_z     -13.2429    138.196     -0.096      0.924    -284.280     257.794
+comments_z     1154.5664    137.838      8.376      0.000     884.232    1424.901
+body_length_z   162.8819    137.735      1.183      0.237    -107.251     433.015
+==============================================================================
+Omnibus:                      943.357   Durbin-Watson:                   1.658
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):             6125.692
+Skew:                           2.346   Prob(JB):                         0.00
+Kurtosis:                      10.563   Cond. No.                         1.13
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+
+================================================================================
+
+Repository: evaluated_microsoft_vscode_issues_V2.jsonl
+Total Valid Observations: 154768
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:       resolution_hours   R-squared:                       0.031
+Model:                            OLS   Adj. R-squared:                  0.031
+Method:                 Least Squares   F-statistic:                     348.1
+Date:                Mon, 02 Nov 2026   Prob (F-statistic):          1.60e-222
+Time:                        11:36:28   Log-Likelihood:            -3.3102e+05
+No. Observations:               32631   AIC:                         6.620e+05
+Df Residuals:                   32627   BIC:                         6.621e+05
+Df Model:                           3                                         
+Covariance Type:            nonrobust                                         
+=================================================================================
+                    coef    std err          t      P>|t|      [0.025      0.975]
+---------------------------------------------------------------------------------
+Intercept      2536.8219     34.088     74.421      0.000    2470.009    2603.635
+sentiment_z     -26.9534     34.107     -0.790      0.429     -93.804      39.897
+comments_z      984.8308     34.537     28.515      0.000     917.137    1052.525
+body_length_z   358.8416     34.527     10.393      0.000     291.167     426.516
+==============================================================================
+Omnibus:                    27997.467   Durbin-Watson:                   1.955
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):           798075.082
+Skew:                           4.142   Prob(JB):                         0.00
+Kurtosis:                      25.767   Cond. No.                         1.18
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+
+================================================================================
+
+Repository: evaluated_mysqljs_mysql_issues_V2.jsonl
+Total Valid Observations: 1924
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:       resolution_hours   R-squared:                       0.015
+Model:                            OLS   Adj. R-squared:                 -0.033
+Method:                 Least Squares   F-statistic:                    0.3148
+Date:                Mon, 02 Nov 2026   Prob (F-statistic):              0.815
+Time:                        11:36:28   Log-Likelihood:                -642.55
+No. Observations:                  65   AIC:                             1293.
+Df Residuals:                      61   BIC:                             1302.
+Df Model:                           3                                         
+Covariance Type:            nonrobust                                         
+=================================================================================
+                    coef    std err          t      P>|t|      [0.025      0.975]
+---------------------------------------------------------------------------------
+Intercept      3205.4290    608.465      5.268      0.000    1988.728    4422.130
+sentiment_z     149.0886    621.229      0.240      0.811   -1093.135    1391.312
+comments_z     -558.5190    648.647     -0.861      0.393   -1855.570     738.532
+body_length_z    46.6424    640.713      0.073      0.942   -1234.542    1327.826
+==============================================================================
+Omnibus:                       65.855   Durbin-Watson:                   1.301
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):              508.125
+Skew:                           2.847   Prob(JB):                    4.59e-111
+Kurtosis:                      15.457   Cond. No.                         1.44
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+
+================================================================================
+
+Repository: evaluated_nginx_nginx_issues_V2.jsonl
+Total Valid Observations: 492
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:       resolution_hours   R-squared:                       0.046
+Model:                            OLS   Adj. R-squared:                  0.026
+Method:                 Least Squares   F-statistic:                     2.310
+Date:                Mon, 02 Nov 2026   Prob (F-statistic):             0.0788
+Time:                        11:36:28   Log-Likelihood:                -1487.5
+No. Observations:                 149   AIC:                             2983.
+Df Residuals:                     145   BIC:                             2995.
+Df Model:                           3                                         
+Covariance Type:            nonrobust                                         
+=================================================================================
+                    coef    std err          t      P>|t|      [0.025      0.975]
+---------------------------------------------------------------------------------
+Intercept      4174.3533    435.160      9.593      0.000    3314.276    5034.430
+sentiment_z     -44.8690    435.308     -0.103      0.918    -905.238     815.500
+comments_z      701.2591    440.814      1.591      0.114    -169.993    1572.511
+body_length_z -1020.9602    440.684     -2.317      0.022   -1891.955    -149.966
+==============================================================================
+Omnibus:                       21.208   Durbin-Watson:                   1.384
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):               27.017
+Skew:                           1.042   Prob(JB):                     1.36e-06
+Kurtosis:                       2.890   Cond. No.                         1.17
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+
+================================================================================
+
+Repository: evaluated_nodejs_node_issues_V2.jsonl
+Total Valid Observations: 20042
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:       resolution_hours   R-squared:                       0.053
+Model:                            OLS   Adj. R-squared:                  0.050
+Method:                 Least Squares   F-statistic:                     19.38
+Date:                Mon, 02 Nov 2026   Prob (F-statistic):           3.11e-12
+Time:                        11:36:29   Log-Likelihood:                -11047.
+No. Observations:                1043   AIC:                         2.210e+04
+Df Residuals:                    1039   BIC:                         2.212e+04
+Df Model:                           3                                         
+Covariance Type:            nonrobust                                         
+=================================================================================
+                    coef    std err          t      P>|t|      [0.025      0.975]
+---------------------------------------------------------------------------------
+Intercept      4401.3268    298.802     14.730      0.000    3815.003    4987.650
+sentiment_z     474.6907    299.608      1.584      0.113    -113.215    1062.596
+comments_z     2183.2451    300.597      7.263      0.000    1593.398    2773.092
+body_length_z   314.4881    301.380      1.043      0.297    -276.895     905.871
+==============================================================================
+Omnibus:                      814.305   Durbin-Watson:                   1.919
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):            13940.021
+Skew:                           3.565   Prob(JB):                         0.00
+Kurtosis:                      19.430   Cond. No.                         1.14
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+
+================================================================================
+
+Repository: evaluated_npm_npm_issues_V2.jsonl
+Total Valid Observations: 15499
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:       resolution_hours   R-squared:                       0.005
+Model:                            OLS   Adj. R-squared:                  0.003
+Method:                 Least Squares   F-statistic:                     2.153
+Date:                Mon, 02 Nov 2026   Prob (F-statistic):             0.0919
+Time:                        11:36:29   Log-Likelihood:                -13663.
+No. Observations:                1288   AIC:                         2.733e+04
+Df Residuals:                    1284   BIC:                         2.735e+04
+Df Model:                           3                                         
+Covariance Type:            nonrobust                                         
+=================================================================================
+                    coef    std err          t      P>|t|      [0.025      0.975]
+---------------------------------------------------------------------------------
+Intercept      8150.0706    273.090     29.844      0.000    7614.318    8685.823
+sentiment_z     555.5981    273.314      2.033      0.042      19.407    1091.790
+comments_z      311.2922    273.283      1.139      0.255    -224.838     847.423
+body_length_z  -286.8538    273.136     -1.050      0.294    -822.695     248.987
+==============================================================================
+Omnibus:                      279.231   Durbin-Watson:                   1.468
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):              498.616
+Skew:                           1.350   Prob(JB):                    5.33e-109
+Kurtosis:                       4.416   Cond. No.                         1.04
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+
+================================================================================
+
+Repository: evaluated_outline_outline_issues_V2.jsonl
+Total Valid Observations: 4182
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:       resolution_hours   R-squared:                       0.069
+Model:                            OLS   Adj. R-squared:                  0.068
+Method:                 Least Squares   F-statistic:                     63.61
+Date:                Mon, 02 Nov 2026   Prob (F-statistic):           1.14e-39
+Time:                        11:36:29   Log-Likelihood:                -22505.
+No. Observations:                2576   AIC:                         4.502e+04
+Df Residuals:                    2572   BIC:                         4.504e+04
+Df Model:                           3                                         
+Covariance Type:            nonrobust                                         
+=================================================================================
+                    coef    std err          t      P>|t|      [0.025      0.975]
+---------------------------------------------------------------------------------
+Intercept       481.1442     29.700     16.200      0.000     422.907     539.382
+sentiment_z       0.1081     29.708      0.004      0.997     -58.146      58.363
+comments_z      412.1246     29.894     13.786      0.000     353.507     470.742
+body_length_z   -21.8442     29.886     -0.731      0.465     -80.447      36.758
+==============================================================================
+Omnibus:                     3238.524   Durbin-Watson:                   1.873
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):           613570.769
+Skew:                           6.691   Prob(JB):                         0.00
+Kurtosis:                      77.414   Cond. No.                         1.12
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+
+================================================================================
+
+Repository: evaluated_prometheus_prometheus_issues_V2.jsonl
+Total Valid Observations: 6032
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:       resolution_hours   R-squared:                       0.055
+Model:                            OLS   Adj. R-squared:                  0.051
+Method:                 Least Squares   F-statistic:                     13.90
+Date:                Mon, 02 Nov 2026   Prob (F-statistic):           8.09e-09
+Time:                        11:36:29   Log-Likelihood:                -7584.0
+No. Observations:                 719   AIC:                         1.518e+04
+Df Residuals:                     715   BIC:                         1.519e+04
+Df Model:                           3                                         
+Covariance Type:            nonrobust                                         
+=================================================================================
+                    coef    std err          t      P>|t|      [0.025      0.975]
+---------------------------------------------------------------------------------
+Intercept      4312.8963    344.800     12.508      0.000    3635.955    4989.837
+sentiment_z    -354.9670    345.493     -1.027      0.305   -1033.270     323.336
+comments_z     2185.6368    347.006      6.299      0.000    1504.364    2866.910
+body_length_z   165.8692    347.209      0.478      0.633    -515.802     847.540
+==============================================================================
+Omnibus:                      456.521   Durbin-Watson:                   1.680
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):             3505.716
+Skew:                           2.914   Prob(JB):                         0.00
+Kurtosis:                      12.113   Cond. No.                         1.13
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+
+================================================================================
+
+Repository: evaluated_react_react_issues_V2.jsonl
+Total Valid Observations: 13494
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:       resolution_hours   R-squared:                       0.040
+Model:                            OLS   Adj. R-squared:                  0.038
+Method:                 Least Squares   F-statistic:                     17.82
+Date:                Mon, 02 Nov 2026   Prob (F-statistic):           2.47e-11
+Time:                        11:36:29   Log-Likelihood:                -13385.
+No. Observations:                1283   AIC:                         2.678e+04
+Df Residuals:                    1279   BIC:                         2.680e+04
+Df Model:                           3                                         
+Covariance Type:            nonrobust                                         
+=================================================================================
+                    coef    std err          t      P>|t|      [0.025      0.975]
+---------------------------------------------------------------------------------
+Intercept      3412.7344    229.758     14.854      0.000    2961.991    3863.478
+sentiment_z    -153.1320    230.757     -0.664      0.507    -605.835     299.571
+comments_z     1582.4038    230.163      6.875      0.000    1130.864    2033.943
+body_length_z  -439.3335    231.004     -1.902      0.057    -892.521      13.855
+==============================================================================
+Omnibus:                     1112.356   Durbin-Watson:                   1.778
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):            27035.627
+Skew:                           4.068   Prob(JB):                         0.00
+Kurtosis:                      23.965   Cond. No.                         1.11
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+
+================================================================================
+
+Repository: evaluated_supabase_supabase_issues_V2.jsonl
+Total Valid Observations: 5758
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:       resolution_hours   R-squared:                       0.046
+Model:                            OLS   Adj. R-squared:                  0.045
+Method:                 Least Squares   F-statistic:                     63.44
+Date:                Mon, 02 Nov 2026   Prob (F-statistic):           4.69e-40
+Time:                        11:36:29   Log-Likelihood:                -36699.
+No. Observations:                3949   AIC:                         7.341e+04
+Df Residuals:                    3945   BIC:                         7.343e+04
+Df Model:                           3                                         
+Covariance Type:            nonrobust                                         
+=================================================================================
+                    coef    std err          t      P>|t|      [0.025      0.975]
+---------------------------------------------------------------------------------
+Intercept      1390.4089     41.859     33.216      0.000    1308.342    1472.476
+sentiment_z      58.7995     41.895      1.403      0.161     -23.339     140.938
+comments_z      570.1899     41.882     13.614      0.000     488.078     652.302
+body_length_z    61.3856     41.906      1.465      0.143     -20.774     143.546
+==============================================================================
+Omnibus:                     2568.656   Durbin-Watson:                   1.916
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):            30503.897
+Skew:                           3.004   Prob(JB):                         0.00
+Kurtosis:                      15.219   Cond. No.                         1.05
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+
+================================================================================
+
+Repository: evaluated_sveltejs_svelte_issues_V2.jsonl
+Total Valid Observations: 8214
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:       resolution_hours   R-squared:                       0.082
+Model:                            OLS   Adj. R-squared:                  0.080
+Method:                 Least Squares   F-statistic:                     37.31
+Date:                Mon, 02 Nov 2026   Prob (F-statistic):           4.28e-23
+Time:                        11:36:29   Log-Likelihood:                -13053.
+No. Observations:                1259   AIC:                         2.611e+04
+Df Residuals:                    1255   BIC:                         2.613e+04
+Df Model:                           3                                         
+Covariance Type:            nonrobust                                         
+=================================================================================
+                    coef    std err          t      P>|t|      [0.025      0.975]
+---------------------------------------------------------------------------------
+Intercept      3289.2096    217.335     15.134      0.000    2862.829    3715.590
+sentiment_z     300.5563    218.405      1.376      0.169    -127.924     729.036
+comments_z     1656.7512    221.411      7.483      0.000    1222.374    2091.129
+body_length_z  1299.6355    222.035      5.853      0.000     864.035    1735.235
+==============================================================================
+Omnibus:                      851.944   Durbin-Watson:                   1.680
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):             9325.766
+Skew:                           3.111   Prob(JB):                         0.00
+Kurtosis:                      14.793   Cond. No.                         1.23
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+
+================================================================================
+
+Repository: evaluated_tailwindlabs_tailwindcss_issues_V2.jsonl
+Total Valid Observations: 4862
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:       resolution_hours   R-squared:                       0.119
+Model:                            OLS   Adj. R-squared:                  0.048
+Method:                 Least Squares   F-statistic:                     1.672
+Date:                Mon, 02 Nov 2026   Prob (F-statistic):              0.190
+Time:                        11:36:30   Log-Likelihood:                -378.10
+No. Observations:                  41   AIC:                             764.2
+Df Residuals:                      37   BIC:                             771.1
+Df Model:                           3                                         
+Covariance Type:            nonrobust                                         
+=================================================================================
+                    coef    std err          t      P>|t|      [0.025      0.975]
+---------------------------------------------------------------------------------
+Intercept      1433.6811    402.451      3.562      0.001     618.238    2249.124
+sentiment_z     370.1103    408.394      0.906      0.371    -457.374    1197.595
+comments_z      816.4231    407.365      2.004      0.052      -8.977    1641.823
+body_length_z  -251.3148    407.641     -0.617      0.541   -1077.273     574.644
+==============================================================================
+Omnibus:                       28.292   Durbin-Watson:                   1.974
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):               49.719
+Skew:                           2.003   Prob(JB):                     1.60e-11
+Kurtosis:                       6.612   Cond. No.                         1.20
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+
+================================================================================
+
+Repository: evaluated_traefik_traefik_issues_V2.jsonl
+Total Valid Observations: 6203
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:       resolution_hours   R-squared:                       0.007
+Model:                            OLS   Adj. R-squared:                  0.005
+Method:                 Least Squares   F-statistic:                     3.226
+Date:                Mon, 02 Nov 2026   Prob (F-statistic):             0.0218
+Time:                        11:36:30   Log-Likelihood:                -14264.
+No. Observations:                1327   AIC:                         2.854e+04
+Df Residuals:                    1323   BIC:                         2.856e+04
+Df Model:                           3                                         
+Covariance Type:            nonrobust                                         
+=================================================================================
+                    coef    std err          t      P>|t|      [0.025      0.975]
+---------------------------------------------------------------------------------
+Intercept      4890.3706    309.809     15.785      0.000    4282.600    5498.141
+sentiment_z     -40.8019    310.318     -0.131      0.895    -649.572     567.968
+comments_z      958.0205    310.412      3.086      0.002     349.067    1566.974
+body_length_z    51.1171    309.904      0.165      0.869    -556.840     659.074
+==============================================================================
+Omnibus:                      914.247   Durbin-Watson:                   1.782
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):             8560.460
+Skew:                           3.285   Prob(JB):                         0.00
+Kurtosis:                      13.567   Cond. No.                         1.06
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+
+================================================================================
+
+Repository: evaluated_twbs_bootstrap_issues_V2.jsonl
+Total Valid Observations: 22063
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:       resolution_hours   R-squared:                       0.030
+Model:                            OLS   Adj. R-squared:                  0.018
+Method:                 Least Squares   F-statistic:                     2.513
+Date:                Mon, 02 Nov 2026   Prob (F-statistic):             0.0591
+Time:                        11:36:30   Log-Likelihood:                -2591.7
+No. Observations:                 251   AIC:                             5191.
+Df Residuals:                     247   BIC:                             5205.
+Df Model:                           3                                         
+Covariance Type:            nonrobust                                         
+=================================================================================
+                    coef    std err          t      P>|t|      [0.025      0.975]
+---------------------------------------------------------------------------------
+Intercept      3387.0849    469.575      7.213      0.000    2462.203    4311.967
+sentiment_z     -58.4481    476.252     -0.123      0.902    -996.481     879.585
+comments_z     1247.6898    472.892      2.638      0.009     316.275    2179.104
+body_length_z   313.5445    473.316      0.662      0.508    -618.705    1245.794
+==============================================================================
+Omnibus:                      195.417   Durbin-Watson:                   1.811
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):             1874.493
+Skew:                           3.228   Prob(JB):                         0.00
+Kurtosis:                      14.728   Cond. No.                         1.18
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+
+================================================================================
+
+Repository: evaluated_yarnpkg_yarn_issues_V2.jsonl
+Total Valid Observations: 4609
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:       resolution_hours   R-squared:                       0.054
+Model:                            OLS   Adj. R-squared:                  0.049
+Method:                 Least Squares   F-statistic:                     9.363
+Date:                Mon, 02 Nov 2026   Prob (F-statistic):           5.00e-06
+Time:                        11:36:30   Log-Likelihood:                -5192.1
+No. Observations:                 492   AIC:                         1.039e+04
+Df Residuals:                     488   BIC:                         1.041e+04
+Df Model:                           3                                         
+Covariance Type:            nonrobust                                         
+=================================================================================
+                    coef    std err          t      P>|t|      [0.025      0.975]
+---------------------------------------------------------------------------------
+Intercept      4819.1871    419.462     11.489      0.000    3995.013    5643.361
+sentiment_z    -266.0714    419.889     -0.634      0.527   -1091.084     558.942
+comments_z     1518.7922    420.329      3.613      0.000     692.915    2344.670
+body_length_z  1494.6204    420.751      3.552      0.000     667.913    2321.328
+==============================================================================
+Omnibus:                      345.946   Durbin-Watson:                   2.045
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):             3765.274
+Skew:                           3.049   Prob(JB):                         0.00
+Kurtosis:                      15.103   Cond. No.                         1.08
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+
+================================================================================
+
