@@ -3,3 +3,6 @@
 *.h5
 *.csv
 RoBERTa/*
+__pycache__/
+*.pyc
+.idea/
