@@ -1,0 +1,730 @@
+\documentclass{article}
+
+\usepackage[english]{babel}
+\usepackage[a4paper,top=2cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+% Useful packages
+\usepackage[T1]{fontenc}
+\usepackage{textcomp}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{siunitx}
+\PassOptionsToPackage{hyphens}{url}\usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage[right]{lineno}
+\usepackage{csquotes}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{adjustbox}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{titlesec}
+\usepackage{authblk}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{upquote}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc}
+\renewcommand{\thetable}{\Roman{table}}
+
+% Define a new format for \subsection
+\titleformat{\subsection}
+  {\mdseries\itshape\large} % Medium series, italic shape, and large font size
+  {\thesubsection}{1em}{} % Numbering, spacing, and the section title itself
+
+% Harvard Citation Style
+\usepackage[style=authoryear,backend=biber,natbib=true,maxcitenames=2,uniquelist=false]{biblatex}
+\addbibresource{Bibliography.bib} % your .bib file
+
+% Customizing biblatex for Harvard style
+\DeclareNameAlias{sortname}{family-given}
+\DeclareNameAlias{default}{family-given}
+
+\renewbibmacro{in:}{}
+\DeclareFieldFormat[article]{title}{\mkbibquote{#1}\addcomma}
+\DeclareFieldFormat[book]{title}{\mkbibemph{#1}\addcomma}
+\DeclareFieldFormat[article]{journaltitle}{\iffieldundef{shortjournal}{\mkbibemph{#1}\addcomma}{\mkbibemph{\printfield{shortjournal}}\addcomma}}
+\DeclareFieldFormat{volume}{\bibstring{volume}~#1}
+\DeclareFieldFormat{number}{\bibstring{number}~#1}
+
+% Definitions for "Vol." and "No."
+\DefineBibliographyStrings{english}{
+  volume = {Vol.},
+  number = {No.}
+}
+
+% Formatting "et al." in italics
+\DefineBibliographyStrings{english}{
+  andothers = {\mkbibemph{et\addabbrvspace al\adddot}}
+}
+
+\DeclareFieldFormat[article]{volume}{Vol. #1}
+\DeclareFieldFormat[article]{number}{No. #1}
+\renewbibmacro*{volume+number+eid}{%
+  \printfield{volume}%
+  \setunit*{\addcomma\space}%
+  \printfield{number}%
+  \setunit{\addcomma\space}%
+  \printfield{eid}}
+\DeclareFieldFormat{url}{Available at\addcolon\space\url{#1}}
+\DeclareFieldFormat{urldate}{\mkbibparens{accessed \addspace#1}}
+
+% Configure cleveref
+\crefformat{figure}{#2Figure~#1#3}
+\crefformat{table}{#2Table~#1#3}
+\crefformat{section}{#2Section~#1#3}
+
+% Code listing styling
+\definecolor{codebg}{rgb}{0.97,0.97,0.98}
+\definecolor{codeframe}{rgb}{0.82,0.82,0.86}
+\definecolor{bluekeywords}{rgb}{0.10,0.20,0.75}
+\definecolor{greencomments}{rgb}{0.12,0.50,0.20}
+\definecolor{redstrings}{rgb}{0.75,0.12,0.12}
+
+\lstset{
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{codeframe},
+    columns=fullflexible,
+    keepspaces=true,
+    upquote=true,
+    showspaces=false,
+    showtabs=false,
+    breaklines=true,
+    showstringspaces=false,
+    breakatwhitespace=true,
+    commentstyle=\color{greencomments}\itshape,
+    keywordstyle=\color{bluekeywords}\bfseries,
+    stringstyle=\color{redstrings},
+    basicstyle=\ttfamily\scriptsize,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=5pt,
+    xleftmargin=10pt,
+    framexleftmargin=10pt,
+    aboveskip=5pt,
+    belowskip=5pt,
+    captionpos=b
+}
+
+% Prevent overfull hboxes with monospace repository names
+\setlength{\emergencystretch}{3em}
+
+% Front Matter
+\author[1]{Ondrej Orvisk\'y}
+\author[2]{Filip Kubica}
+
+\affil[1]{Faculty of Applied Informatics, Tomas Bata University in Zl\'in, Zl\'in, Czech Republic\\
+\texttt{o\_orvisky@utb.cz} (corr. author)}
+\affil[2]{Faculty of Applied Informatics, Tomas Bata University in Zl\'in, Zl\'in, Czech Republic\\
+\texttt{f\_kubica@utb.cz}}
+
+\title{Reporter Sentiment, Description Length, and Discussion Volume in GitHub Issue Closure: A Multi-Repository Mixed-Effects Study}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\textbf{Purpose} - Issue tracking systems such as GitHub Issues underpin open-source software (OSS) maintenance, yet empirical evidence on whether initial reporter sentiment relates to issue closure time remains mixed. This study examines how initial issue-body sentiment relates to administrative closure duration across major GitHub projects when stratified by bug status and modeled jointly with description length and discussion volume.
+
+\textbf{Design/Methodology/Approach} - We analyzed $N = 386,446$ closed non-pull-request issues from 19 OSS repositories (created 2010--2026), scored for discrete polarity and signed directional valence ($V_i \in [-1, +1]$) using a Stack Overflow domain-adapted RoBERTa classifier (with a paired $N = 1,500$ ablation verifying $97.9\%$ corpus-weighted stability against an ingestion-time text-prefix artifact). Separating confirmed bugs ($n = 73,278$) from non-bug issues ($n = 313,168$), we estimated full-random-slopes Restricted Maximum Likelihood (REML) linear mixed-effects models on $\log(\text{closure\_hours}+1)$ under a strictly exogenous pre-triage specification, paired with heteroskedasticity-consistent (HC3) random-effects meta-analysis, Two One-Sided Tests (TOST) equivalence bounds, and sensitivity audits.
+
+\textbf{Findings} - Sentiment associations diverge sharply between bugs and non-bugs. In confirmed bugs, pre-triage negative polarity ($+2.1\%$, $p = 0.718$) and directional valence ($+0.6\%$, $p = 0.930$) fail to reject the null hypothesis and satisfy TOST equivalence within $\pm\ln(1.15)$ ($[-13.0\%, +15.0\%]$, $p_{\text{TOST}} \le 0.025$), whereas positive polarity is heterogeneous ($+5.0\%$, $p = 0.651$). Conversely, negative polarity in non-bug issues is strongly associated with faster administrative closure ($-27.3\%$ pre-triage, $p < 0.001$; $11/19$ repositories FDR-significant), with observable feature and triage labels explaining $25\%$--$31\%$ of this gap. Post-triage discussion volume ($+145.1\%$/SD) and initial description length ($+33.9\%$/SD) far outweigh opening sentiment.
+
+\textbf{Originality/Value} - Combining domain-adapted transformer scoring, full-random-slopes hierarchical modeling, conservative meta-analysis, and formal equivalence testing across 19 OSS repositories, this study separates bug-queue closure neutrality from non-bug closure dynamics and explicitly distinguishes administrative issue closure from verified defect fixing.
+
+\textbf{Keywords:} empirical software engineering; sentiment analysis; GitHub issues; issue closure time; RoBERTa; linear mixed-effects models; equivalence testing
+\end{abstract}
+
+\linenumbers
+
+\section{Introduction}
+\label{sec:introduction}
+
+The sustainability of open-source software (OSS) ecosystems relies on timely triage and maintenance in collaborative issue trackers, notably GitHub Issues. Large repositories such as Visual Studio Code (\texttt{microsoft/vscode}), Grafana (\texttt{grafana/grafana}), Angular (\texttt{angular/angular}), and Node.js (\texttt{nodejs/node}) process tens of thousands of bug reports, feature requests, and support inquiries over their lifecycles. Understanding which observable ticket characteristics correlate with \textit{issue closure duration}---the elapsed time between ticket creation and administrative closure (which encompasses verified code fixes as well as duplicate, invalid, and \texttt{not\_planned} closures)---remains a central question in empirical software engineering \citep{wohlin2012experimentation, ortu2015bullies}.
+
+Over the past decade, affective software engineering has investigated whether politeness, emotional arousal, toxicity, and sentiment polarity correlate with maintainer responsiveness and issue lifecycles \citep{murgia2014developers, ortu2015bullies, mantyla2016mining, sarker2025landscape}. Subsequent benchmark studies identified a critical methodological limitation in applying general-purpose sentiment analyzers---such as VADER \citep{hutto2014vader}, FinBERT \citep{araci2019finbert}, or Twitter-RoBERTa \citep{barbieri2020tweeteval, loureiro2022timelms}---to software engineering artifacts \citep{lin2018sentiment, novielli2018benchmark, calefato2018senti4sd}. Terms such as ``error'', ``crash'', ``failure'', ``abort'', ``kill'', and ``fatal'' denote objective program states rather than interpersonal hostility. When general-purpose models score raw issue text containing logs and stack traces, they exhibit substantial negative polarity bias \citep{zhang2020sentiment, biswas2020achieving}.
+
+Beyond domain shift in sentiment scoring, modeling GitHub issue closure times presents four econometric challenges:
+\begin{enumerate}
+    \item \textit{Sentiment operationalization:} Continuous winning-class confidence scores measure classifier certainty rather than signed emotional valence, motivating discrete polarity indicators (\texttt{Negative}, \texttt{Positive} vs.\ \texttt{Neutral}) and signed directional valence ($V_i \in [-1, +1]$).
+    \item \textit{Ticket heterogeneity and triage selection:} Non-bug queues blend long-lived feature proposals with rapidly closed support or invalid tickets, whereas confirmed bug labels are applied during triage and must be extracted cleanly without capturing unrelated \texttt{debug*} labels.
+    \item \textit{Hierarchical cross-repository inference:} Separate repository-by-repository null-hypothesis tests conflate low power in small bug cohorts with absence of an effect, while pooled models lacking random slopes for heterogeneous covariates produce artificially narrow standard errors. Full-random-slopes mixed-effects models, conservative random-effects meta-analysis, and equivalence testing provide transparent precision bounds.
+    \item \textit{Right-skewness and post-treatment endogeneity:} Closure durations span minutes to years, favoring $\log(Y_i + 1)$ and quantile regression over dependent-variable trimming; meanwhile, cumulative comment counts accumulate \textit{after} ticket creation and require a strictly exogenous pre-triage primary specification \citep{silhavy2017analysis, silhavy2018evaluating}.
+\end{enumerate}
+
+To address these challenges, we analyze $N = 386,446$ closed non-pull-request GitHub issues across 19 major OSS repositories using a Stack Overflow domain-adapted RoBERTa classifier (\texttt{Cloudy1225/\allowbreak stackoverflow-\allowbreak roberta-\allowbreak base-\allowbreak sentiment}) \citep{cloudy2023stackoverflow}, preceded by an illustrative qualitative sanity check against Twitter-RoBERTa on \texttt{nginx/nginx} and a paired $N = 1,500$ ablation verifying robustness to an ingestion-time prefix artifact. We estimate full-random-slopes REML linear mixed-effects models (cross-validated against \texttt{statsmodels}), DerSimonian--Laird HC3 random-effects meta-analyses, Two One-Sided Tests (TOST) equivalence bounds \citep{lakens2017equivalence, lakens2018equivalence}, per-repository HC3 regressions with Benjamini--Hochberg false discovery rate (FDR) control, observable non-bug label-composition tests, median quantile regressions, minutes-scale checks, and linear $\le P_{95}$ sensitivity audits.
+
+\subsection{Related Work}
+
+\cref{tab:literature} summarizes representative literature spanning lexicon-based affective mining, domain-adapted transformers, and recent LLM-era and GitHub toxicity studies (2015--2026). \citet{murgia2014developers} showed through manual annotation that Apache Jira issue reports carry recognizable developer emotions. Building on this, \citet{ortu2015bullies} combined lexicon sentiment scoring with supervised emotion and politeness classifiers across over $560,000$ Apache Jira comments on verified fixed defects, reporting that positive emotions (\texttt{JOY}, \texttt{LOVE}) correlated with shorter fixing times and \texttt{SADNESS} with longer times, whereas politeness showed a non-linear pattern (higher average politeness increased fixing time in logistic regression, while both polite and impolite extremes closed faster with fewer messages than neutral threads). \citet{mantyla2016mining} analyzed valence, arousal, and dominance across $700,000$ Jira issue reports, finding that higher emotional arousal corresponded to higher-priority defects and longer resolution times.
+
+\begin{table}[htbp]
+\centering
+\caption{Synthesis of representative related work in software engineering sentiment analysis, toxicity, and issue modeling (2015--2026).}
+\label{tab:literature}
+\begin{adjustbox}{max width=\textwidth}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lllp{3.9cm}p{4.6cm}@{}}
+\toprule
+\textbf{Study} & \textbf{Year} & \textbf{Method / Tool} & \textbf{Dataset / Context} & \textbf{Main Finding / Limitation} \\
+\midrule
+\citet{ortu2015bullies} & 2015 & SVM emotions, ML politeness, SentiStrength & Jira comments (14 Apache OSS) & \texttt{JOY}/\texttt{LOVE} faster verified fixes, \texttt{SADNESS} slower; politeness non-linear. \\
+\citet{mantyla2016mining} & 2016 & VAD Lexicon & Jira issue reports ($700\text{k}$) & Higher priority and resolution time correlate with arousal; lexicon-bound. \\
+\citet{calefato2018senti4sd} & 2018 & Senti4SD (SVM + emb.) & Stack Overflow ($4,423$ posts) & Domain-specific training reduces negative bias from technical jargon. \\
+\citet{lin2018sentiment} & 2018 & SentiStrength, CoreNLP, SE & Stack Overflow, Jira, app reviews & Weak cross-dataset generalization; off-the-shelf tools unreliable on SE text. \\
+\citet{novielli2018benchmark} & 2018 & Senti4SD, SentiCR, SE & SO, Jira, Code Reviews & Lexical overlap with technical jargon causes neutral-as-negative errors. \\
+\citet{zhang2020sentiment} & 2020 & BERT, RoBERTa, XLNet & 6 SE datasets (GitHub, Jira, SO) & Pre-trained transformers beat SA4SE tools (lexicon \& ML) by $6.5\%$--$35.6\%$ $F_1$. \\
+\citet{biswas2020achieving} & 2020 & Fine-tuned BERT & Stack Overflow \& GitHub & Domain adaptation on SE corpora improves polarity reliability. \\
+\citet{obaidi2022mapping} & 2022 & Systematic Mapping Study & 106 SE sentiment studies & Surveys tools and applications; cross-platform transfer remains an open gap. \\
+\citet{imran2022data} & 2022 & ESEM-E, EMTk, SEntiMoji + Aug. & 2,000 GitHub issue/PR comments & Polarity-preserving augmentation improves micro-$F_1$ by $9.3\%$ under sparse cues. \\
+\citet{sarker2023toxicr} & 2023 & ToxiCR (BERT + 9 ML/DL baselines) & 19,651 code review comments & Domain-specific SE toxicity detector (best: fine-tuned BERT) outperforms general APIs. \\
+\citet{imran2024causes} & 2024 & Zero-shot LLMs (GPT-4, etc.) & GitHub developer discussions & Extracts emotion-cause pairs (e.g., frustration triggers) in OSS communication. \\
+\citet{zhang2025revisiting} & 2025 & bLLMs vs.\ Fine-tuned sLLMs & 5 SE sentiment benchmarks & bLLMs excel under scarce/imbalanced data; fine-tuned sLLMs win with ample balanced data. \\
+\citet{sarker2025landscape} & 2025 & Large-scale empirical audit & 2,828 GitHub OSS projects ($101.5\text{M}$ PR comments) & Higher project issue resolution rate (\% of resolved issues) correlates negatively with toxicity. \\
+\citet{imran2026toxicity} & 2026 & Conversational forecasting & GitHub issue/PR threads & Forecasts thread derailment into toxicity from unfolding multi-turn cues. \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Subsequent replication studies challenged off-the-shelf affective tools in software engineering. \citet{calefato2018senti4sd} showed with Senti4SD that domain-specific training lowers neutral-as-negative misclassifications on Stack Overflow. \citet{lin2018sentiment} and \citet{novielli2018benchmark, novielli2020crossplatform, novielli2021assessment} benchmarked lexicon and machine-learning analyzers across Stack Overflow, Jira, mobile app reviews, and GitHub comments, documenting persistent cross-platform domain shift. With transformer architectures \citep{devlin2019bert, liu2019roberta}, \citet{zhang2020sentiment} and \citet{biswas2020achieving} showed that SE-adapted transformers substantially outperform earlier SA4SE baselines, and \citet{imran2022data} demonstrated further gains via polarity-preserving augmentation.
+
+Recent 2022--2026 research has extended affective software engineering along two major fronts. First, systematic reviews \citep{obaidi2021development, obaidi2022mapping} and LLM-era benchmarks \citep{zhang2025revisiting} evaluated instruction-tuned large language models (bLLMs) alongside fine-tuned smaller encoders (sLLMs) across five SE sentiment datasets: while zero-shot LLMs enable richer tasks such as emotion-cause extraction \citep{imran2024causes} and achieve state-of-the-art accuracy when labeled training data are scarce or imbalanced, \citet{zhang2025revisiting} found that compact fine-tuned SE transformers (such as domain-adapted BERT/RoBERTa) outperform zero-shot and few-shot bLLMs when ample balanced training data are available while avoiding the high computational overhead of large generative models at corpus scale. Second, recent GitHub-scale empirical studies have shifted attention toward toxicity and conversational escalation: \citet{sarker2023toxicr} developed domain-adapted toxicity detection (ToxiCR, led by fine-tuned BERT across ten evaluated supervised algorithms), \citet{sarker2025landscape} analyzed $101.5\text{M}$ pull-request comments across $2,828$ OSS projects and found that a higher project-level issue resolution rate (percentage of resolved issues) is negatively associated with toxicity prevalence, and \citet{imran2026toxicity} showed that conversational derailment unfolds dynamically across multi-turn issue threads. Yet despite these advances, few large-scale multi-repository studies re-examine how opening issue-body sentiment relates to individual GitHub issue closure duration under full-random-slopes hierarchical modeling, bug-label stratification, and formal equivalence testing.
+
+\section{Research Questions and Hypotheses}
+\label{sec:research_question}
+
+Following the Goal-Question-Metric (GQM) framework \citep{wohlin2012experimentation}, we organize our investigation into one confirmatory research question tested via formal null/alternative hypotheses and equivalence bounds, complemented by one exploratory comparative question and one methodological sensitivity audit:
+
+\begin{itemize}
+    \item \textbf{RQ1 (Primary Confirmatory Question --- Bug Report Sentiment and Closure Time):} Is the initial-body sentiment polarity of a confirmed bug report (\texttt{Negative}/\texttt{Positive} vs.\ \texttt{Neutral}, and signed directional valence $V_i$) associated with its administrative closure time ($\log(\text{closure\_hours}+1)$) across OSS repositories?
+    \item \textbf{RQ2 (Exploratory Comparative Analysis --- Ticket Strata, Description Length, and Discussion Volume):} How does the sentiment--closure association in confirmed bugs compare with non-bug issues (including adjustment for observable feature and triage labels), and how do initial sentiment estimates compare in scale and cross-project heterogeneity with initial description length and post-triage discussion volume?
+    \item \textbf{RQ3 (Methodological Sensitivity Audit --- Functional Form and Tail Handling):} How sensitive are estimated sentiment and structural associations to outcome scaling and tail treatment---specifically, full-data $\log(\text{hours}+1)$, $\log(\text{minutes}+1)$, and median quantile regression versus linear-hour OLS trimmed at repository-level $\le P_{95}$?
+\end{itemize}
+
+\subsection{Primary Hypotheses for RQ1}
+
+Focusing our formal hypothesis tests strictly on RQ1 avoids post-hoc framing of exploratory comparisons (RQ2) or methodological audits (RQ3). We evaluate the classic null and alternative hypothesis pair ($\mathbf{H_0}$ vs.\ $\mathbf{H_1}$) at $\alpha = 0.05$ (with Benjamini--Hochberg FDR control across per-repository tests) on our primary strictly exogenous pre-triage specification (and in post-triage sensitivity models):
+\begin{itemize}
+    \item $\mathbf{H_0}$ \textbf{(Primary Null Hypothesis --- Bug Report Sentiment):} The initial-body sentiment polarity of a confirmed bug report (\texttt{Negative}, \texttt{Positive}, and directional valence $V_i$) is not significantly associated with its closure time ($\beta_{\text{neg}} = 0$, $\beta_{\text{pos}} = 0$, and $\beta_{V} = 0$).
+    \item $\mathbf{H_1}$ \textbf{(Primary Alternative Hypothesis --- Bug Report Sentiment):} The initial-body sentiment polarity of a confirmed bug report is significantly associated with its closure time ($\beta_{\text{neg}} \neq 0$, $\beta_{\text{pos}} \neq 0$, or $\beta_{V} \neq 0$), such that emotionally charged (negative or positive) bug reports close at a significantly different speed than neutral bug reports.
+\end{itemize}
+
+Because failing to reject a point null ($\beta = 0$) does not distinguish a practically negligible effect from an underpowered test, we pair $\mathbf{H_0}/\mathbf{H_1}$ with Two One-Sided Tests (TOST) equivalence testing ($H_{0,\text{eq}}: |\beta| \ge \Delta$ vs.\ $H_{1,\text{eq}}: |\beta| < \Delta$) following \citet{lakens2017equivalence} and \citet{lakens2018equivalence}. Choosing a Smallest Effect Size of Interest (SESOI) is inherently domain-specific and not pre-registered prior to data inspection; we therefore anchor our primary operational benchmark at $\Delta_{15} = \ln(1.15) \approx 0.1398$ log-hours---corresponding to a multiplicative ratio inside $[1/1.15,\, 1.15]$, i.e., exact asymmetric percentage bounds of $[-13.0\%,\, +15.0\%]$ in geometric-mean closure time---on three concrete grounds:
+\begin{enumerate}
+    \item \textit{Operational triage jitter:} Around the $261.3\text{ h}$ ($10.9$-day) median closure time of neutral confirmed bugs, a $[-13.0\%,\, +15.0\%]$ shift equals $-34.0\text{ h}$ to $+39.2\text{ h}$ ($-1.4$ to $+1.6$ calendar days), which is smaller than routine weekend delays or standard 2--5 business-day sprint-triage intervals and minute relative to individual bug-level dispersion ($\sigma_e = 2.65$ log-hours, spanning multiple orders of magnitude).
+    \item \textit{Benchmark relative to observable structural correlates:} Within the same bug cohort, a $+1\text{ SD}$ increase in strictly exogenous description length corresponds to a $+33.9\%$ shift in closure time, $+1\text{ SD}$ in discussion volume to $+145.1\%$, and bug versus non-bug classification to $+152.9\%$; any sentiment association bounded below $15\%$ is therefore less than half the magnitude of a single-SD difference in opening text length and unlikely to justify sentiment-based prioritization in automated triage queues.
+    \item \textit{Multi-threshold transparency:} Because practitioners may adopt stricter tolerances \citep{lakens2018equivalence}, we evaluate a tighter benchmark of $\Delta_{10} = \ln(1.10) \approx 0.0953$ log-hours ($[-9.1\%,\, +10.0\%]$) alongside full $90\%$ and $95\%$ confidence intervals so readers can inspect equivalence against arbitrary bounds directly.
+\end{enumerate}
+
+\section{Method}
+\label{sec:method}
+
+Our empirical workflow integrates GitHub REST API data collection, regular-expression text cleaning, GPU-accelerated domain-adapted RoBERTa inference, word-boundary bug stratification, full-random-slopes REML mixed-effects modeling, conservative HC3 random-effects meta-analysis, TOST equivalence testing, and sensitivity audits \citep{wohlin2012experimentation, seabold2010statsmodels}. \cref{fig:pipeline} summarizes the pipeline.
+
+\begin{figure}[htbp]
+\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tikzpicture}[
+    node distance=0.72cm and 0.90cm,
+    box/.style={rectangle, draw=black!80, fill=blue!7, thick, minimum width=3.2cm, minimum height=1.0cm, align=center, font=\footnotesize\sffamily, rounded corners=2pt},
+    proc/.style={rectangle, draw=black!80, fill=green!9, thick, minimum width=3.3cm, minimum height=1.0cm, align=center, font=\footnotesize\sffamily, rounded corners=2pt},
+    model/.style={rectangle, draw=black!80, fill=orange!11, thick, minimum width=3.3cm, minimum height=1.0cm, align=center, font=\footnotesize\sffamily, rounded corners=2pt},
+    arrow/.style={-{Stealth[length=2.2mm, width=1.8mm]}, thick, black!80}
+]
+    \node[box] (api) {\textbf{GitHub REST API v3}\\19 OSS Repositories\\($N = 386,446$ issues)};
+    \node[proc, right=of api] (clean) {\textbf{Preprocessing}\\PR Exclusion (\texttt{!pull\_request})\\8-Stage Regex Cleaning};
+    \node[model, right=of clean] (nlp) {\textbf{Sentiment Inference}\\StackOverflow-RoBERTa\\Polarity \& Valence $V_i$};
+
+    \node[proc, below=of nlp] (feat) {\textbf{Feature Construction}\\$\log(\Delta t + 1)$ Outcome\\Word-Boundary \texttt{bug} Filter};
+    \node[model, left=of feat] (reg) {\textbf{Primary Modeling}\\Pre-Triage Random-Slopes\\REML LMM + HC3 Meta};
+    \node[box, left=of reg] (eval) {\textbf{Equivalence \& Audits}\\TOST, Post-Triage, Label-Adj.\\Minutes, Quantile, $P_{95}$};
+
+    \draw[arrow] (api) -- (clean);
+    \draw[arrow] (clean) -- (nlp);
+    \draw[arrow] (nlp) -- (feat);
+    \draw[arrow] (feat) -- (reg);
+    \draw[arrow] (reg) -- (eval);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{End-to-end empirical software engineering and hierarchical modeling pipeline.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Dataset, Collection Window, and Preprocessing}
+
+Closed issues were collected via the GitHub REST API v3 (\texttt{GET /repos/\allowbreak\{owner\}/\allowbreak\{repo\}/\allowbreak issues?\allowbreak state=closed}, API version \texttt{2022-11-28}) using a Node.js client built on \texttt{octokit}, with collection completed on \textbf{2026-10-31}. Across 19 prominent OSS repositories spanning systems infrastructure (\texttt{ClickHouse}, \texttt{nginx}, \texttt{prometheus}, \texttt{traefik}, \texttt{terraform}), web frameworks (\texttt{angular}, \texttt{facebook/react}, \texttt{svelte}, \texttt{nodejs/node}, \texttt{bootstrap}, \texttt{tailwindcss}), package managers (\texttt{npm}, \texttt{yarn}), developer tooling (\texttt{vscode}), and applications (\texttt{grafana}, \texttt{supabase}, \texttt{outline}, \texttt{material-\allowbreak components/\allowbreak android}, \texttt{mysqljs/mysql}), the dataset covers issues created between \textbf{2010-03-06} and \textbf{2026-10-31} (closed through \textbf{2026-10-31}). GitHub's API resolves \texttt{react/react} to the canonical \texttt{facebook/react} repository (verified via early \texttt{react-tools} and JSX issues); we report \texttt{facebook/react} throughout.
+
+Because GitHub's issues endpoint returns pull requests alongside issues, all pull requests were excluded at ingestion (\texttt{!item.pull\_request}), along with records whose cleaned body had $\le 15$ characters or negative elapsed duration. Each serialized JSONL record contains twelve attributes: \texttt{url}, \texttt{number}, \texttt{state}, \texttt{title}, \texttt{body}, \texttt{body\_length}, \texttt{comments}, \texttt{labels}, \texttt{created\_at}, \texttt{closed\_at}, \texttt{sentiment\_label}, and \texttt{sentiment\_score}. Prior to serialization, issue bodies passed through an eight-stage regular-expression sanitizer (\texttt{cleanIssueBody}, Listing~\ref{lst:regex}) removing fenced code blocks, inline code, HTML tags, Markdown headers, checkbox lines, \texttt{\_No response\_} placeholders, URLs, and emphasis markers.
+
+\begin{lstlisting}[language=Java, caption={Exact 8-stage regex sanitization executed during GitHub ingestion (see \cref{sec:threats} for edge-case audit).}, label={lst:regex}]
+function cleanIssueBody(body) {
+  if (!body) return "";
+  let cleaned = body
+    .replace(/```[\s\S]*?```/g, '')           // 1. Multiline fenced code blocks
+    .replace(/`[^`]*`/g, '')                  // 2. Inline code spans
+    .replace(/<[^>]*>?/gm, '')                // 3. HTML tags (edge case: unclosed '<')
+    .replace(/#+.*/g, '')                     // 4. Markdown headers (edge case: '#1234' refs)
+    .replace(/(?:-|\*) \[[xX ]\].*/g, '')     // 5. Template checkbox lines
+    .replace(/_No response_/g, '')            // 6. Template placeholders
+    .replace(/https?:\/\/[^\s]+/g, '')        // 7. HTTP/HTTPS URLs
+    .replace(/(\*\*|__)(.*?)\1/g, '$2')       // 8a. Bold markers (edge case: snake_case)
+    .replace(/(\*|_)(.*?)\1/g, '$2')          // 8b. Italic markers
+    .replace('');                             // 9. Unargumented replace (prepends "undefined")
+  return cleaned.replace(/\s+/g, ' ').trim();
+}
+\end{lstlisting}
+
+\noindent\textit{Preprocessing Transparency Audit and Empirical Prefix Ablation.} Auditing Listing~\ref{lst:regex} and the archived JSONL files revealed four ingestion-time edge cases baked into the stored cleaned text: (i) stage 4 (\texttt{/\#+.*/g}) truncates lines after inline issue references such as \texttt{\#1234}; (ii) stage 3 (\texttt{/<[\textasciicircum>]*>?/gm}) can strip text after an unclosed comparison or generic operator (e.g., \texttt{a < b}, \texttt{List<T>}); (iii) stage 8b strips matched underscores in \texttt{snake\_case} identifiers; and (iv) an unargumented \texttt{.replace(\textquotesingle\textquotesingle)} call in stage 9 prepended the literal 9-character string \texttt{"undefined"} to all stored \texttt{body} strings prior to RoBERTa scoring. For all length covariates (\texttt{body\_length}), we subtract the constant 9-character prefix. To verify empirically whether the \texttt{"undefined"} prefix distorted sentiment classification, we conducted a paired ablation (\texttt{test\_undefined\_prefix.py}) on a stratified sample of $N = 1,500$ issues ($500$ \texttt{Negative}, $500$ \texttt{Neutral}, $500$ \texttt{Positive}; fixed seed $42$), re-scoring each issue with \texttt{Cloudy1225/\allowbreak stackoverflow-\allowbreak roberta-\allowbreak base-\allowbreak sentiment} (\texttt{max\_length=512}) both \textit{with} and \textit{without} the prefix. Re-scoring \textit{with} the prefix reproduced $100.00\%$ ($1,500/1,500$) of archived labels. Comparing paired predictions \textit{with} versus \textit{without} the prefix yielded \textbf{97.60\%} stratified agreement (only $36/1,500$ flips; Cohen's $\kappa = 0.964$), \textbf{97.92\%} inverse-probability corpus-weighted agreement ($\kappa = 0.917$), and strong directional valence stability (Pearson $r = 0.984$, corpus-weighted mean $|\Delta V_i| = 0.021$). Stability held consistently across confirmed bugs ($n = 212$: $97.64\%$ stratified, $98.01\%$ weighted), non-bugs ($n = 1,288$: $97.59\%$, $97.89\%$), and short bodies ($< 100$ clean characters, $n = 78$: $97.44\%$ stratified, $95.53\%$ weighted; $\ge 500$ chars: $97.80\%$, $99.18\%$). Crucially, the prefix did \textit{not} induce negative polarity bias: stripping \texttt{"undefined"} shifted the corpus-weighted class distribution modestly from $6.88\%$ Negative / $86.77\%$ Neutral / $6.35\%$ Positive to $7.90\%$ / $85.33\%$ / $6.77\%$, indicating that this routine JavaScript/Stack Overflow token slightly nudged ${\sim}1.4\%$ of low-confidence borderline texts toward \texttt{Neutral}. \cref{sec:threats} discusses all four artifacts transparently.
+
+\begin{table}[htbp]
+\centering
+\caption{Descriptive statistics of the 19 evaluated GitHub repositories ($N = 386,446$ closed non-PR issues, clean word-boundary bug labels).}
+\label{tab:dataset_stats}
+\begin{adjustbox}{max width=\textwidth}
+\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+\textbf{Repository} & \textbf{Valid $N$} & \textbf{Bugs} & \textbf{Bug\%} & \textbf{Mean (h)} & \textbf{Med (h)} & \textbf{Neg\%} & \textbf{Pos\%} & \textbf{Comm.} & \textbf{Body (ch)} \\
+\midrule
+\texttt{microsoft/vscode} & 154,768 & 27,948 & 18.1\% & 1,858.8 & 80.0 & 6.9\% & 5.9\% & 3.91 & 699.6 \\
+\texttt{grafana/grafana} & 41,039 & 8,853 & 21.6\% & 4,640.5 & 453.8 & 3.8\% & 5.8\% & 3.37 & 630.3 \\
+\texttt{angular/angular} & 29,662 & 4,483 & 15.1\% & 4,420.3 & 106.0 & 5.8\% & 5.2\% & 5.59 & 757.8 \\
+\texttt{ClickHouse/ClickHouse} & 25,513 & 6,094 & 23.9\% & 3,779.6 & 378.8 & 3.6\% & 4.6\% & 3.19 & 762.2 \\
+\texttt{twbs/bootstrap} & 22,063 & 251 & 1.1\% & 1,475.5 & 20.9 & 7.2\% & 10.2\% & 3.78 & 355.8 \\
+\texttt{nodejs/node} & 20,042 & 1,028 & 5.1\% & 4,743.9 & 219.8 & 6.4\% & 5.4\% & 7.02 & 573.6 \\
+\texttt{hashicorp/terraform} & 19,280 & 9,617 & 49.9\% & 2,939.0 & 79.8 & 5.6\% & 6.7\% & 4.61 & 774.9 \\
+\texttt{npm/npm} & 15,499 & 1,288 & 8.3\% & 3,144.6 & 214.6 & 20.6\% & 7.6\% & 4.51 & 1,273.8 \\
+\texttt{facebook/react} & 13,494 & 1,283 & 9.5\% & 2,878.8 & 46.9 & 7.2\% & 6.8\% & 5.21 & 603.4 \\
+\texttt{sveltejs/svelte} & 8,214 & 1,259 & 15.3\% & 3,159.0 & 67.9 & 19.0\% & 9.1\% & 3.94 & 516.0 \\
+\texttt{traefik/traefik} & 6,203 & 1,327 & 21.4\% & 3,655.8 & 76.9 & 4.4\% & 9.1\% & 4.14 & 651.6 \\
+\texttt{prometheus/prometheus} & 6,032 & 719 & 11.9\% & 4,487.9 & 245.5 & 5.6\% & 6.4\% & 5.50 & 707.5 \\
+\texttt{supabase/supabase} & 5,758 & 3,949 & 68.6\% & 1,548.2 & 174.6 & 5.6\% & 7.8\% & 3.72 & 709.4 \\
+\texttt{tailwindlabs/tailwindcss} & 4,862 & 41 & 0.8\% & 441.8 & 8.7 & 6.1\% & 11.0\% & 3.38 & 593.6 \\
+\texttt{yarnpkg/yarn} & 4,609 & 492 & 10.7\% & 3,929.0 & 194.1 & 5.5\% & 4.3\% & 5.58 & 587.2 \\
+\texttt{outline/outline} & 4,182 & 2,576 & 61.6\% & 1,304.5 & 46.6 & 5.1\% & 6.0\% & 2.58 & 491.1 \\
+\texttt{material-components/android} & 2,810 & 1,856 & 66.0\% & 3,337.6 & 300.5 & 4.4\% & 4.5\% & 3.34 & 602.4 \\
+\texttt{mysqljs/mysql} & 1,924 & 65 & 3.4\% & 1,481.6 & 23.7 & 11.2\% & 13.5\% & 4.50 & 393.7 \\
+\texttt{nginx/nginx} & 492 & 149 & 30.3\% & 4,178.3 & 791.9 & 2.4\% & 8.3\% & 3.34 & 1,038.4 \\
+\midrule
+\textbf{Total / Pooled Summary} & \textbf{386,446} & \textbf{73,278} & \textbf{19.0\%} & \textbf{2,852.0} & \textbf{112.4} & \textbf{6.9\%} & \textbf{6.4\%} & \textbf{4.22} & \textbf{686.9} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+{\par\vspace{3pt}\noindent\footnotesize Note: Summary statistics computed across all 19 archived JSONL datasets. Bugs use word-boundary regex \texttt{(?<![a-z])bug(?![a-z])}, excluding $4,717$ \texttt{debug*} false positives. Neutral share is $100\% - \text{Neg.\ \%} - \text{Pos.\ \%}$ ($86.8\%$ pooled; $91.6\%$ in bugs). Body Mean subtracts the 9-character ingestion prefix.\par}
+\end{table}
+
+\subsection{Bug Stratification and Sentiment Operationalization}
+
+\textbf{Clean Word-Boundary Bug Labelling.} Naive substring matching (\texttt{'bug' in label.lower()}) erroneously captures non-bug debugging subsystem tags: across the corpus, $6,937$ tickets in \texttt{microsoft/vscode}, $22$ in \texttt{angular/angular}, and $15$ in \texttt{nodejs/node} carry a \texttt{debug*} label. Of these, $2,254$ tickets in \texttt{vscode} and $3$ in \texttt{angular} \textit{also} carry a genuine defect label, leaving exactly $4,683 + 19 + 15 = 4,717$ false-positive issues erroneously pulled into the bug stratum under substring matching. Enforcing a strict case-insensitive word boundary (\texttt{(?<![a-z])bug(?![a-z])}) retains all genuine defect tags (e.g., \texttt{bug}, \texttt{type/bug}, \texttt{Type: Bug}, \texttt{type: bug/fix}, \texttt{confirmed-\allowbreak bug}, \texttt{kind/bug}, \texttt{browser-\allowbreak bug}, \texttt{cat-bug}) while removing all seven \texttt{debug*} false-positive tags (zero negation labels such as \texttt{not-a-bug} occur in the corpus). This yields exactly $n = 73,278$ confirmed bugs ($19.0\%$) and $n = 313,168$ non-bug issues ($81.0\%$), applied uniformly across every table and model.
+
+\textbf{Sentiment Operationalization.} In our GPU inference pipeline (\texttt{RoBERTa.ipynb}; \texttt{batch\_\allowbreak size=16}, \texttt{max\_\allowbreak length=512} truncation), each sanitized issue body $x_i = \text{body}_i$ was scored using \texttt{Cloudy1225/\allowbreak stackoverflow-\allowbreak roberta-\allowbreak base-\allowbreak sentiment} \citep{cloudy2023stackoverflow}, outputting a winning discrete polarity class $\hat{y}_i \in \{\text{neg}, \text{neu}, \text{pos}\}$ and winning-class softmax confidence $S_i = \max_c P_c(x_i) \in [\frac{1}{3}, 1]$. Because $S_i$ measures unsigned classifier certainty rather than emotional direction (pooled mean $0.979$, $SD = 0.072$), we operationalize sentiment using two complementary directional representations:
+\begin{enumerate}
+    \item \textbf{Discrete Polarity Indicators:} $\text{Neg}_i = \mathbb{I}(\hat{y}_i = \text{negative})$ and $\text{Pos}_i = \mathbb{I}(\hat{y}_i = \text{positive})$, with \texttt{Neutral} as reference category.
+    \item \textbf{Signed Directional Valence ($V_i \in [-1, +1]$):}
+    \begin{equation}
+        V_i = +S_i \;\text{if}\; \hat{y}_i = \text{positive}, \qquad V_i = 0 \;\text{if}\; \hat{y}_i = \text{neutral}, \qquad V_i = -S_i \;\text{if}\; \hat{y}_i = \text{negative},
+        \label{eq:valence}
+    \end{equation}
+    where $+1$ unit represents a shift from high-certainty neutral to positive (or negative to neutral; pooled $M = -0.002$, $SD = 0.341$ overall; $M = -0.023$, $SD = 0.269$ on bugs).
+\end{enumerate}
+
+\subsection{Hierarchical Modeling, Equivalence Testing, and Sensitivity Design}
+
+Administrative closure duration $Y_i = (t_{\text{closed},i} - t_{\text{created},i})/3600$ (hours, $Y_i \ge 0$) measures elapsed time from ticket creation to issue closure (not necessarily verified code merging; see \cref{sec:closure_vs_fix}) and is severely right-skewed (pooled mean $2,852.0\text{ h}$ vs.\ median $112.4\text{ h}$ in \cref{tab:dataset_stats}). Rather than trimming $Y_i$, our primary outcome is $\log(Y_i + 1)$ on \textbf{100\% of valid closed issues}, so every coefficient $\beta_k$ translates into an exact percentage change in geometric-mean closure time, $100 \times (\exp(\beta_k) - 1)\%$. To verify that adding $1\text{ h}$ does not distort sub-hour closures (notably in fast-closing repositories such as \texttt{tailwindcss}, median $8.7\text{ h}$, and \texttt{bootstrap}, median $20.9\text{ h}$), we also estimate a sensitivity specification on $\log(\text{closure\_minutes}_i + 1)$.
+
+\textbf{Standardization Scope.} Heavy-tailed observable covariates---opening description length (a coarse proxy for report verbosity rather than direct technical complexity) and cumulative post-triage comment volume---are log-transformed and standardized: $\text{log\_body\_z}_i = \text{std}(\log(\text{body\_length}_i + 1))$ and $\text{log\_comm\_z}_i = \text{std}(\log(\text{comments}_i + 1))$. In the \textit{pooled mixed-effects models}, continuous predictors are standardized \textit{globally across the active cohort} so fixed slopes share a common SD unit across all 19 repositories; in the \textit{per-repository OLS regressions}, predictors are standardized \textit{within each repository}.
+
+\textbf{Primary Strictly Exogenous Pre-Triage Model (Full-Random-Slopes REML LMM).} Because cumulative comment volume accrues after ticket creation and is endogenous to open duration, we designate the strictly exogenous \textit{Pre-Triage Model}---using only predictors known at the moment an issue is opened ($t_{\text{created}}$)---as our primary specification. Furthermore, because structural slopes (\texttt{body\_length}, \texttt{comments}, \texttt{is\_bug}) exhibit severe cross-repository heterogeneity ($I^2 = 96\%$--$99\%$), omitting their random slopes produces artificially small fixed-effect standard errors. We therefore specify \textbf{independent random slopes for every predictor} (diagonal random-effects covariance $\mathbf{G}$). For issue $i$ in repository $r \in \{1,\dots,19\}$, our primary confirmed-bug specification is:
+\begin{equation}
+\begin{aligned}
+    \log(Y_{ir} + 1) &= \beta_0 + \beta_{\text{neg}}\text{Neg}_{ir} + \beta_{\text{pos}}\text{Pos}_{ir} + \beta_{\text{body}}\text{log\_body\_z}_{ir} \\
+                     &\quad + u_{0r} + u_{1r}\text{Neg}_{ir} + u_{2r}\text{Pos}_{ir} + u_{3r}\text{log\_body\_z}_{ir} + \epsilon_{ir},
+\end{aligned}
+    \label{eq:lmm}
+\end{equation}
+with analogous valence specification replacing $(\text{Neg}_{ir}, \text{Pos}_{ir})$ by $V_{ir}$. As a \textit{Post-Triage Sensitivity Specification}, we add $\beta_{\text{comm}}\text{log\_comm\_z}_{ir} + u_{4r}\text{log\_comm\_z}_{ir}$ (and $\beta_{\text{bug}}\text{is\_bug}_{ir} + u_{5r}\text{is\_bug}_{ir}$ in pooled All-Issues models). All models are estimated via exact REML using per-repository sufficient statistics and the Woodbury identity optimized with multi-start L-BFGS-B and Powell in \texttt{scipy.optimize} (\texttt{analyze\_v2.py}). Cross-validation against \texttt{statsmodels.MixedLM} (v0.15.0) confirmed exact REML log-likelihood identity ($|\Delta \ell| = 0.00$ at shared variance components) and fixed-effect agreement within $< 9 \times 10^{-5}$ across all non-singular models. We report both asymptotic Wald $p$-values and conservative $t_{18}$ ($df = 19 - 1$) $p$-values.
+
+\textbf{Boundary Singularity Diagnostics and Conservative HC3 Meta-Analysis.} When a random-slope variance component converges to the zero boundary ($\hat{\sigma}_u < 0.005$, a boundary-singular fit indicating near-zero estimated cross-repository slope variance), model-based LMM standard errors can be anti-conservative. We explicitly flag all boundary-singular random slopes and elevate two-stage \textbf{DerSimonian--Laird random-effects meta-analysis} of per-repository HC3 OLS estimates as our conservative non-singular cross-repository benchmark (reporting $\mu_{\text{RE}}$, $95\%$ CI, $95\%$ prediction interval, $Q$, and $I^2$) for both Pre-Triage and Full models.
+
+\textbf{Equivalence Testing (TOST) and Robustness Suite.} We compute TOST against the explicit operational bounds $\pm\ln(1.15)$ ($[-13.0\%, +15.0\%]$) and $\pm\ln(1.10)$ ($[-9.1\%, +10.0\%]$) for both the REML LMM and the conservative HC3 random-effects meta-analysis; equivalence at $\alpha = 0.05$ holds if $p_{\text{TOST}} = \max(p_{\text{lower}}, p_{\text{upper}}) < 0.05$ (the $90\%$ CI lies strictly inside $[-\Delta, +\Delta]$). For RQ2 and RQ3, we additionally conduct: (a) per-repository HC3 OLS with exact Benjamini--Hochberg FDR $q$-values and Bonferroni thresholds ($\alpha_{\text{Bonf}} = 0.05/19 = 0.00263$) for Confirmed Bugs, Non-Bugs, and All Issues; (b) an empirical non-bug label-composition adjustment adding indicators for observable \textit{Feature/Enhancement} and \textit{Triage/Support/Invalid} labels; (c) a 17-repository sensitivity excluding sparse-bug repositories (\texttt{bootstrap} $1.1\%$, \texttt{tailwindcss} $0.8\%$); (d) pooled repository-fixed-effects median quantile regression ($\tau = 0.50$) on $\log(Y+1)$; and (e) untrimmed versus repository-level $\le P_{95}$-trimmed linear OLS. Listing~\ref{lst:v2_model} summarizes the unified implementation.
+
+\begin{nolinenumbers}
+\begin{lstlisting}[language=Python, float=htbp, caption={Unified word-boundary bug filtering, polarity/valence coding, and full-random-slopes REML specification (\texttt{analyze\_v2.py}).}, label={lst:v2_model}]
+BUG_RE = re.compile(r"(?<![a-z])bug(?![a-z])")
+is_bug = 1 if any(BUG_RE.search(str(l).lower()) for l in labels) else 0
+body_len = max(0, len(body) - 9) if body.startswith("undefined") else len(body)
+log_y = np.log1p(closure_hours)                   # Primary outcome (100% valid issues); also log1p(minutes)
+neg = (sentiment_label == "negative").astype(float)
+pos = (sentiment_label == "positive").astype(float)
+valence = np.where(pos == 1, sentiment_score, np.where(neg == 1, -sentiment_score, 0.0))
+# Primary Pre-Triage REML LMM (full random slopes, validated vs. statsmodels.MixedLM):
+#   log_y ~ neg + pos + log_body_z + (1 + neg + pos + log_body_z || repo)
+# Sensitivity: Post-Triage (+ log_comm_z), HC3 RE Meta-Analysis, Label-Adj. Non-Bugs, Minutes, Median QReg, <=P95
+\end{lstlisting}
+\end{nolinenumbers}
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Qualitative Domain-Transfer Sanity Check on \texttt{nginx/nginx}}
+
+Before proceeding to the econometric analysis, we conducted an illustrative qualitative sanity check on \texttt{nginx/nginx} ($n = 492$) comparing Twitter-RoBERTa (\texttt{cardiffnlp/\allowbreak twitter-\allowbreak roberta-\allowbreak base-\allowbreak sentiment-\allowbreak latest}) against StackOverflow-RoBERTa (\texttt{Cloudy1225/\allowbreak stackoverflow-\allowbreak roberta-\allowbreak base-\allowbreak sentiment}). \cref{tab:lexical_gap} shows four routine troubleshooting issues flagged as negative by Twitter-RoBERTa alongside four explicitly frustrated or dissatisfied issues classified as negative by StackOverflow-RoBERTa. Across all $492$ \texttt{nginx/nginx} issues, StackOverflow-RoBERTa classified $89.2\%$ ($439$) as Neutral, $8.3\%$ ($41$) as Positive, and $2.4\%$ ($12$) as Negative. \cref{tab:lexical_gap} serves purely as a qualitative sanity check rather than a formal gold-standard benchmark (no manually annotated $F_1$ or $\kappa$ was computed; see \cref{sec:threats}); our classifier choice rests on this check together with prior SE transformer benchmarks \citep{zhang2020sentiment, biswas2020achieving}.
+
+\begin{table}[htbp]
+\centering
+\caption{Illustrative qualitative comparison of negative-class predictions on \texttt{nginx/nginx}: Twitter-RoBERTa vs.\ StackOverflow-RoBERTa.}
+\label{tab:lexical_gap}
+\begin{adjustbox}{max width=\textwidth}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lllp{5.7cm}p{4.8cm}@{}}
+\toprule
+\textbf{Model} & \textbf{Issue} & \textbf{Pred.\ ($S_i$)} & \textbf{Verbatim Sanitized Body Excerpt (\texttt{nginx/nginx})} & \textbf{Qualitative Assessment} \\
+\midrule
+Twitter-RoBERTa & \#158 & Neg.\ ($0.76$) & \textit{``Having trouble with Kemo app \_Originally posted by @Bella2017ops in''} & False positive: routine troubleshooting query (SO-RoBERTa: Neutral, $0.997$). \\
+Twitter-RoBERTa & \#166 & Neg.\ ($0.57$) & \textit{``I'm having problems streeming from Kemoiptv.apk Include the result of the following commands...''} & False positive: neutral defect template (SO-RoBERTa: Neutral, $1.000$). \\
+Twitter-RoBERTa & \#177 & Neg.\ ($0.63$) & \textit{``I am trying to create custom access logs in JSON format. I initially tried updating the config map hhtp-snippet but it doesnt work.''} & False positive: standard configuration report (SO-RoBERTa: Neutral, $0.997$). \\
+Twitter-RoBERTa & \#192 & Neg.\ ($0.49$) & \textit{``As far as I can see in the documentation, the option to clean up temporary files only exists... We're running into issues where users upload large files.''} & False positive: objective issue description (SO-RoBERTa: Neutral, $1.000$). \\
+\midrule
+SO-RoBERTa & \#122 & Neg.\ ($1.000$) & \textit{``today NGINX decided to completely crash because a SSL certificate file was missing taking down all my sites... It's a really bad design decision.''} & True negative: explicit frustration and negative design critique. \\
+SO-RoBERTa & \#285 & Neg.\ ($1.000$) & \textit{``I'm trying to setup nginx without success :disappointed:. I have two services behind my proxy... IP/wiki is not working at all''} & True negative: explicit user disappointment and emoticon. \\
+SO-RoBERTa & \#489 & Neg.\ ($0.986$) & \textit{``having a backend connection terminated. This results in a 502 being returned... a 502 from a client side issue is incredibly confusing.''} & True negative: explicit cognitive frustration (``incredibly confusing''). \\
+SO-RoBERTa & \#509 & Neg.\ ($0.994$) & \textit{``The `solution' given there isn't really helpful since the request id ends up on a different line... Plus it feels really weird...''} & True negative: explicit dissatisfaction with prior workaround. \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+{\par\vspace{3pt}\noindent\footnotesize Note: Excerpts reproduce the archived \texttt{body} field in \texttt{evaluated\_nginx\_nginx\_issues\_V2.jsonl} verbatim (omitting only the constant 9-character \texttt{"undefined"} ingestion prefix; see \texttt{compare\_nginx\_models.py}). Twitter-RoBERTa scores were recorded at 2-decimal precision during baseline screening.\par}
+\end{table}
+
+\subsection{RQ1: Primary Pre-Triage Mixed-Effects Models, Boundary Diagnostics, and Equivalence Testing}
+
+\cref{tab:lmm_primary} presents our full-random-slopes pooled REML linear mixed-effects estimates on $\log(\text{closure\_\allowbreak hours}+1)$ across all 19 repositories ($N = 386,446$), with the strictly exogenous \textit{Pre-Triage} specification presented first as primary and the post-triage \textit{Full} specification as sensitivity. \cref{fig:lmm_equiv} visualizes the key non-singular sentiment estimates against the exact asymmetric equivalence bands ($[-13.0\%, +15.0\%]$ and $[-9.1\%, +10.0\%]$) alongside the relative scale of observable ticket covariates under full random slopes.
+
+\begin{table}[htbp]
+\centering
+\caption{Full-random-slopes pooled REML linear mixed-effects models on $\log(\text{closure\_hours}+1)$ across 19 repositories (100\% valid data; polarity vs.\ Neutral).}
+\label{tab:lmm_primary}
+\begin{adjustbox}{max width=\textwidth}
+\footnotesize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+\textbf{Stratum / Model} & \textbf{Predictor} & \textbf{$\beta$} & \textbf{SE} & \textbf{\% Chg.} & \textbf{95\% CI (\%)} & \textbf{$p_{z}$} & \textbf{$p_{t,18}$} & \textbf{Ran.\ SD} & \textbf{$p_{\text{TOST}}$} \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{\textbf{Bugs: Pre-Triage}\\(Primary, $73,278$)}}
+  & Negative & $+0.027$ & $0.043$ & $+2.7\%$ & $[-5.7, +11.8]$ & $0.540$ & $0.548$ & $0.000^{\dagger}$ & $\mathbf{0.005}^{\dagger}$ \\
+  & Positive & $+0.049$ & $0.107$ & $+5.0\%$ & $[-15.0, +29.6]$ & $0.651$ & $0.656$ & $0.293$ & $0.198$ \\
+  & $\log(\text{body}+1)_z$ & $+0.292$ & $0.078$ & $+33.9\%$ & $[+15.0, +56.0]$ & $<0.001$ & $0.001$ & $0.312$ & --- \\
+\midrule
+\multirow{2}{*}{\shortstack[l]{\textbf{Bugs: Valence $V_i$}\\($73,278$, Pre / Full)}}
+  & $V_i$ (Pre-Triage) & $+0.006$ & $0.068$ & $+0.6\%$ & $[-12.0, +15.0]$ & $0.930$ & $0.931$ & $0.183$ & $\mathbf{0.025}$ \\
+  & $V_i$ (Full Sens.) & $+0.011$ & $0.063$ & $+1.1\%$ & $[-10.6, +14.4]$ & $0.862$ & $0.864$ & $0.165$ & $\mathbf{0.020}$ \\
+\midrule
+\multirow{4}{*}{\shortstack[l]{\textbf{Bugs: Full Model}\\(Post-Triage, $73,278$)}}
+  & Negative & $-0.100$ & $0.041$ & $-9.5\%$ & $[-16.6, -1.9]$ & $0.015^{\dagger}$ & $0.026^{\dagger}$ & $0.000^{\dagger}$ & $0.168$ \\
+  & Positive & $-0.099$ & $0.100$ & $-9.4\%$ & $[-25.5, +10.2]$ & $0.323$ & $0.336$ & $0.268$ & $0.342$ \\
+  & $\log(\text{comm}+1)_z$ & $+0.896$ & $0.074$ & $+145.1\%$ & $[+112.0, +183.4]$ & $<0.001$ & $<0.001$ & $0.301$ & --- \\
+  & $\log(\text{body}+1)_z$ & $+0.160$ & $0.066$ & $+17.4\%$ & $[+3.1, +33.5]$ & $0.015$ & $0.026$ & $0.260$ & --- \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{\textbf{Non-Bugs: Pre}\\($313,168$, Polarity)}}
+  & Negative & $-0.319$ & $0.064$ & $-27.3\%$ & $[-35.9, -17.6]$ & $<0.001$ & $<0.001$ & $0.227$ & $0.998$ \\
+  & Positive & $-0.006$ & $0.096$ & $-0.6\%$ & $[-17.6, +19.9]$ & $0.948$ & $0.949$ & $0.382$ & $0.082$ \\
+  & $\log(\text{body}+1)_z$ & $+0.255$ & $0.049$ & $+29.1\%$ & $[+17.2, +42.2]$ & $<0.001$ & $<0.001$ & $0.208$ & --- \\
+\midrule
+\multirow{5}{*}{\shortstack[l]{\textbf{Non-Bugs: Full}\\($313,168$, Pol.\ / $V_i$)}}
+  & Negative (Full) & $-0.399$ & $0.057$ & $-32.9\%$ & $[-40.0, -25.0]$ & $<0.001$ & $<0.001$ & $0.198$ & $1.000$ \\
+  & Positive (Full) & $-0.098$ & $0.091$ & $-9.3\%$ & $[-24.2, +8.5]$ & $0.286$ & $0.300$ & $0.366$ & $0.322$ \\
+  & $\log(\text{comm}+1)_z$ & $+1.004$ & $0.073$ & $+172.8\%$ & $[+136.5, +214.6]$ & $<0.001$ & $<0.001$ & $0.313$ & --- \\
+  & $\log(\text{body}+1)_z$ & $+0.109$ & $0.041$ & $+11.5\%$ & $[+2.9, +20.8]$ & $0.008$ & $0.016$ & $0.170$ & --- \\
+  & $V_i$ (Pre-Triage) & $+0.148$ & $0.056$ & $+16.0\%$ & $[+3.8, +29.5]$ & $0.009$ & $0.017$ & $0.215$ & $0.559$ \\
+\midrule
+\multirow{4}{*}{\shortstack[l]{\textbf{All Issues Pooled}\\($386,446$, Pre / Full)}}
+  & Negative (Pre) & $-0.258$ & $0.068$ & $-22.7\%$ & $[-32.3, -11.8]$ & $<0.001$ & $0.001$ & $0.255$ & $0.960$ \\
+  & Negative (Full) & $-0.351$ & $0.057$ & $-29.6\%$ & $[-37.0, -21.3]$ & $<0.001$ & $<0.001$ & $0.209$ & $1.000$ \\
+  & \texttt{is\_bug} (Pre) & $+0.928$ & $0.267$ & $+152.9\%$ & $[+50.0, +326.5]$ & $<0.001$ & $0.003$ & $1.150$ & --- \\
+  & \texttt{is\_bug} (Full) & $+0.693$ & $0.236$ & $+99.9\%$ & $[+26.0, +217.2]$ & $0.003$ & $0.009$ & $1.014$ & --- \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+{\par\vspace{3pt}\noindent\footnotesize Note: Every fixed predictor includes an independent repository random slope (plus random intercepts, $\text{SD} \in [0.82, 0.89]$). Residual $\sigma_e = 2.653$ (Bugs Pre), $2.523$ (Bugs Full), $2.983$ (Non-Bugs Pre), $2.811$ (Non-Bugs Full). $^{\dagger}$Marks a boundary-singular random slope ($\hat{\sigma}_u < 0.005$) whose LMM SE can be anti-conservative; conservative non-singular HC3 RE meta-analysis yields $+2.1\%$ ($SE = 0.057, p = 0.718, p_{\text{TOST}} = 0.018$) in Bugs Pre-Triage and $-8.7\%$ ($SE = 0.054, p = 0.091$) in Bugs Full. $p_{\text{TOST}}$ tests $|\beta| < \ln(1.15)$ ($[-13.0\%, +15.0\%]$, bold if $< 0.05$); at $\pm\ln(1.10)$ ($[-9.1\%, +10.0\%]$), equivalence fails across all primary bug tests ($p_{\text{TOST}} = 0.093$ for Pre-Triage Neg.\ Meta; $0.095$ for Pre-Triage Valence LMM).\par}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{Figures/fig2_lmm_equivalence.png}
+\caption{Primary sentiment estimates and observable covariate scales on $\log(\text{closure\_hours}+1)$: (a) non-singular pooled estimates with 95\% CIs (thin whiskers), 90\% TOST CIs (thick inner bars), and exact asymmetric equivalence bands $\pm\ln(1.15)$ ($[-13.0\%, +15.0\%]$) and $\pm\ln(1.10)$ ($[-9.1\%, +10.0\%]$); (b) full-random-slopes effect scales with 95\% CIs within Confirmed Bugs.}
+\label{fig:lmm_equiv}
+\end{figure}
+
+Three key results emerge for RQ1 from \cref{tab:lmm_primary}, \cref{tab:robustness}, and \cref{fig:lmm_equiv}:
+\begin{enumerate}
+    \item \textbf{Failure to Reject $\mathbf{H_0}$ and Bounded Pre-Triage Equivalence in Confirmed Bugs:} In the strictly exogenous \textit{Pre-Triage} model ($n = 73,278$), Negative bug polarity converges on the zero-variance boundary in the REML LMM ($\hat{\sigma}_u < 0.005$; $\beta = +0.027$, $+2.7\%$, $SE = 0.043$, $p = 0.540$). Using the non-singular \textbf{HC3 random-effects meta-analysis} as our conservative primary benchmark yields $\mu_{\text{RE}} = +0.021$ ($+2.1\%$, $SE = 0.057$, $p = 0.718$, $95\%$ CI $[-8.6\%, +14.0\%]$, $I^2 = 16.1\%$): we fail to reject $\mathbf{H_0}$, and TOST rejects effects outside $\pm\ln(1.15)$ ($[-13.0\%, +15.0\%]$, $p_{\text{TOST}} = 0.018$). Signed directional valence $V_i$ is completely non-singular in the Pre-Triage REML LMM ($\hat{\sigma}_u = 0.183$; $\beta = +0.006$, $+0.6\%$, $SE = 0.068$, $p = 0.930$, $95\%$ CI $[-12.0\%, +15.0\%]$), failing to reject $\mathbf{H_0}$ and passing TOST at $\pm\ln(1.15)$ ($p_{\text{TOST}} = 0.025$; HC3 RE meta-analysis $-1.0\%$, $p = 0.864$, $p_{\text{TOST}} = 0.017$).
+    \item \textbf{Explicit Scope Limits of the Equivalence Claim:} Practical equivalence does \textit{not} hold universally. First, equivalence fails at the tighter $\pm\ln(1.10)$ ($[-9.1\%, +10.0\%]$) bound for both Pre-Triage Negative meta-analysis ($p_{\text{TOST}} = 0.093$) and Pre-Triage Valence LMM ($p_{\text{TOST}} = 0.095$; meta-analysis $p_{\text{TOST}} = 0.083$). Second, Positive bug polarity fails to reject $\mathbf{H_0}$ ($+5.0\%$, $p = 0.651$) \textit{and} fails equivalence even at $\pm\ln(1.15)$ ($95\%$ CI $[-15.0\%, +29.6\%]$, $p_{\text{TOST}} = 0.198$) because cross-repository variance is large ($\hat{\sigma}_u = 0.293$, $I^2 = 59.4\%$).
+    \item \textbf{Post-Triage Conditioning Shift and Singular-Fit Caution:} Adding endogenous comment volume ($\log(\text{comments}+1)_z$) shifts the Negative bug estimate to $-9.5\%$ in the REML LMM ($p_{\text{Wald}} = 0.015$, $p_{t,18} = 0.026$). Crucially, however, this LMM estimate again lies on the zero-variance boundary ($\hat{\sigma}_u < 0.005$), making its model-based SE ($0.041$) anti-conservative. Under the credible non-singular \textbf{HC3 random-effects meta-analysis}, the post-triage Negative partial slope is $-8.7\%$ ($SE = 0.054$, $p = 0.091$, $95\%$ CI $[-17.8\%, +1.5\%]$, $I^2 = 16.0\%$), and under pooled median quantile regression it is $-10.5\%$ ($p = 0.055$)---both failing to reject $\mathbf{H_0}$. The negative shift from Pre-Triage ($+2.1\%$) to Post-Triage ($-8.7\%$) arises because negative bug reports attract $24\%$ more comments than neutral bugs ($5.56$ vs.\ $4.48$) while closing at nearly identical raw medians ($258.8\text{ h}$ vs.\ $261.3\text{ h}$). Meanwhile, Full-model directional valence remains near zero and non-singular ($+1.1\%$, $p = 0.862$, $p_{\text{TOST},\pm\ln 1.15} = 0.020$).
+\end{enumerate}
+
+\subsection{RQ2: Per-Repository Heterogeneity, Non-Bug Divergence, and Label Composition}
+
+To expose cross-repository behavior across strata transparently, \cref{tab:repo_bugs} reports per-repository HC3 OLS regressions for Confirmed Bugs ($n = 73,278$), \cref{tab:repo_nonbugs} reports the matching per-repository regressions for Non-Bug Issues ($n = 313,168$), \cref{tab:repo_all_summary} reports All Issues ($N = 386,446$), and \cref{fig:forest_strata} contrasts Negative slopes side-by-side between Non-Bugs and Confirmed Bugs. In all three per-repository tables, boldface and asterisks ($^{*}$) uniformly denote Benjamini--Hochberg FDR significance ($q_{\text{HC3}} < 0.05$).
+
+\begin{table}[htbp]
+\centering
+\caption{Per-repository $\log(\text{closure\_hours}+1)$ OLS models for Confirmed Bugs Only ($n = 73,278$, 100\% data, HC3 SEs, BH FDR).}
+\label{tab:repo_bugs}
+\begin{adjustbox}{max width=\textwidth}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lrrrrrrrrrrr@{}}
+\toprule
+\textbf{Repository} & \textbf{$N_{\text{bug}}$} & \textbf{$\beta_{\text{neg}}$} & \textbf{$p_{\text{HC3}}$} & \textbf{$q_{\text{BH}}$} & \textbf{$\beta_{\text{pos}}$} & \textbf{$p_{\text{HC3}}$} & \textbf{$q_{\text{BH}}$} & \textbf{$\beta_{\text{comm}}$} & \textbf{$\beta_{\text{body}}$} & \textbf{$R^2$} & \textbf{Cond.} \\
+\midrule
+\texttt{microsoft/vscode} & 27,948 & $-0.081$ & $0.189$ & $0.475$ & $+0.211$ & $0.036$ & $0.208$ & $+0.850^{*}$ & $+0.446^{*}$ & $0.153$ & $7.93$ \\
+\texttt{hashicorp/terraform} & 9,617 & $-0.159$ & $0.216$ & $0.475$ & $+0.283$ & $0.047$ & $0.208$ & $+0.974^{*}$ & $-0.008$ & $0.106$ & $5.14$ \\
+\texttt{grafana/grafana} & 8,853 & $-0.253$ & $0.066$ & $0.416$ & $-0.352$ & $0.055$ & $0.208$ & $+0.846^{*}$ & $+0.348^{*}$ & $0.151$ & $7.70$ \\
+\texttt{ClickHouse/ClickHouse} & 6,094 & $-0.053$ & $0.806$ & $0.883$ & $+0.022$ & $0.929$ & $0.981$ & $+0.496^{*}$ & $-0.179^{*}$ & $0.039$ & $7.09$ \\
+\texttt{angular/angular} & 4,483 & $+0.219$ & $0.180$ & $0.475$ & $-0.070$ & $0.733$ & $0.929$ & $+0.510^{*}$ & $+0.386^{*}$ & $0.083$ & $7.35$ \\
+\texttt{supabase/supabase} & 3,949 & $-0.053$ & $0.768$ & $0.883$ & $\mathbf{-0.514}$ & $\mathbf{0.001}$ & $\mathbf{0.017}$ & $+0.958^{*}$ & $+0.147^{*}$ & $0.135$ & $4.74$ \\
+\texttt{outline/outline} & 2,576 & $+0.110$ & $0.617$ & $0.837$ & $\mathbf{-0.666}$ & $\mathbf{0.002}$ & $\mathbf{0.017}$ & $+0.710^{*}$ & $-0.219^{*}$ & $0.089$ & $5.93$ \\
+\texttt{material-components/android} & 1,856 & $+0.237$ & $0.533$ & $0.837$ & $-0.451$ & $0.292$ & $0.734$ & $+0.701^{*}$ & $+0.105$ & $0.069$ & $6.59$ \\
+\texttt{traefik/traefik} & 1,327 & $-0.276$ & $0.384$ & $0.729$ & $-0.125$ & $0.705$ & $0.929$ & $+0.701^{*}$ & $+0.361^{*}$ & $0.116$ & $5.86$ \\
+\texttt{npm/npm} & 1,288 & $-0.295$ & $0.210$ & $0.475$ & $+0.300$ & $0.323$ & $0.734$ & $+0.362^{*}$ & $+0.121$ & $0.021$ & $4.23$ \\
+\texttt{facebook/react} & 1,283 & $-0.074$ & $0.836$ & $0.883$ & $+0.091$ & $0.849$ & $0.949$ & $+1.398^{*}$ & $-0.080$ & $0.202$ & $6.02$ \\
+\texttt{sveltejs/svelte} & 1,259 & $-0.050$ & $0.798$ & $0.883$ & $-0.304$ & $0.348$ & $0.734$ & $+1.017^{*}$ & $+0.217^{*}$ & $0.174$ & $6.14$ \\
+\texttt{nodejs/node} & 1,028 & $-0.139$ & $0.614$ & $0.837$ & $-0.470$ & $0.310$ & $0.734$ & $+0.730^{*}$ & $+0.288^{*}$ & $0.128$ & $7.08$ \\
+\texttt{prometheus/prometheus} & 719 & $-1.164$ & $0.013$ & $0.242$ & $+0.010$ & $0.990$ & $0.990$ & $+1.379^{*}$ & $-0.056$ & $0.238$ & $7.22$ \\
+\texttt{yarnpkg/yarn} & 492 & $-0.346$ & $0.564$ & $0.837$ & $+0.190$ & $0.844$ & $0.949$ & $+0.865^{*}$ & $+0.598^{*}$ & $0.172$ & $10.92$ \\
+\texttt{twbs/bootstrap} & 251 & $-0.848$ & $0.225$ & $0.475$ & $+0.446$ & $0.627$ & $0.929$ & $+1.189^{*}$ & $+0.088$ & $0.169$ & $5.15$ \\
+\texttt{nginx/nginx} & 149 & $+1.566$ & $0.029$ & $0.278$ & $+0.908$ & $0.416$ & $0.755$ & $+1.235^{*}$ & $-0.123$ & $0.180$ & $7.69$ \\
+\texttt{mysqljs/mysql} & 65 & $-0.205$ & $0.895$ & $0.895$ & $-0.873$ & $0.662$ & $0.929$ & $+0.698$ & $-0.544$ & $0.069$ & $5.51$ \\
+\texttt{tailwindlabs/tailwindcss} & 41 & $-0.909$ & $0.142$ & $0.475$ & $-1.157$ & $0.437$ & $0.755$ & $+1.108^{*}$ & $-0.024$ & $0.215$ & $7.05$ \\
+\midrule
+\textbf{HC3 RE Meta ($\mu_{\text{RE}}$)} & \textbf{73,278} & \textbf{$-0.091$} & \textbf{$0.091$} & --- & \textbf{$-0.121$} & \textbf{$0.222$} & --- & \textbf{$+0.853^{*}$} & \textbf{$+0.137^{*}$} & \textbf{0.02--0.24} & \textbf{4.2--10.9} \\
+\textbf{BH-Sig.\ ($q < 0.05$)} & --- & \multicolumn{3}{r}{\textbf{0/19}} & \multicolumn{3}{r}{\textbf{2/19 ($2-$)}} & \textbf{18/19 ($+$)} & \textbf{10/19} & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+{\par\vspace{3pt}\noindent\footnotesize Note: Within-repo standardized predictors ($\log(Y+1) \sim \text{Neg} + \text{Pos} + \log(\text{comments}+1)_z + \log(\text{body}+1)_z$). Bold and $^{*}$ mark BH FDR $q_{\text{HC3}} < 0.05$ (for comments and body length, $q_{\text{HC3}} < 0.05$ and $p_{\text{HC3}} < 0.05$ select the exact same $18/19$ and $10/19$ [$8+, 2-$] repositories). Heterogeneity: Neg.\ $I^2 = 16.0\%$ ($Q = 20.2$); Pos.\ $I^2 = 52.6\%$ ($Q = 37.9$); Comm.\ $I^2 = 95.71\%$ ($Q = 419.8$); Body $I^2 = 97.13\%$ ($Q = 626.4$).\par}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Per-repository $\log(\text{closure\_hours}+1)$ OLS models for Non-Bug Issues Only ($n = 313,168$, 100\% data, HC3 SEs, BH FDR).}
+\label{tab:repo_nonbugs}
+\begin{adjustbox}{max width=\textwidth}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lrrrrrrrrrrr@{}}
+\toprule
+\textbf{Repository} & \textbf{$N_{\text{non}}$} & \textbf{$\beta_{\text{neg}}$} & \textbf{$p_{\text{HC3}}$} & \textbf{$q_{\text{BH}}$} & \textbf{$\beta_{\text{pos}}$} & \textbf{$p_{\text{HC3}}$} & \textbf{$q_{\text{BH}}$} & \textbf{$\beta_{\text{comm}}$} & \textbf{$\beta_{\text{body}}$} & \textbf{$R^2$} & \textbf{Cond.} \\
+\midrule
+\texttt{microsoft/vscode} & 126,820 & $\mathbf{-0.100}$ & $<0.001$ & $\mathbf{<0.001}$ & $\mathbf{+0.342}$ & $<0.001$ & $\mathbf{<0.001}$ & $+1.042^{*}$ & $-0.064^{*}$ & $0.143$ & $4.39$ \\
+\texttt{grafana/grafana} & 32,186 & $\mathbf{-0.630}$ & $<0.001$ & $\mathbf{<0.001}$ & $\mathbf{-0.697}$ & $<0.001$ & $\mathbf{<0.001}$ & $+0.686^{*}$ & $-0.055^{*}$ & $0.045$ & $5.91$ \\
+\texttt{angular/angular} & 25,179 & $\mathbf{-0.346}$ & $<0.001$ & $\mathbf{<0.001}$ & $\mathbf{-0.257}$ & $0.002$ & $\mathbf{0.004}$ & $+1.058^{*}$ & $+0.104^{*}$ & $0.111$ & $4.82$ \\
+\texttt{twbs/bootstrap} & 21,812 & $\mathbf{-0.439}$ & $<0.001$ & $\mathbf{<0.001}$ & $\mathbf{-0.506}$ & $<0.001$ & $\mathbf{<0.001}$ & $+0.853^{*}$ & $+0.357^{*}$ & $0.115$ & $4.17$ \\
+\texttt{ClickHouse/ClickHouse} & 19,419 & $\mathbf{-0.258}$ & $0.024$ & $\mathbf{0.041}$ & $\mathbf{-0.329}$ & $<0.001$ & $\mathbf{0.002}$ & $+0.547^{*}$ & $-0.109^{*}$ & $0.034$ & $5.54$ \\
+\texttt{nodejs/node} & 19,014 & $\mathbf{-0.673}$ & $<0.001$ & $\mathbf{<0.001}$ & $\mathbf{-0.586}$ & $<0.001$ & $\mathbf{<0.001}$ & $+1.356^{*}$ & $+0.200^{*}$ & $0.180$ & $4.82$ \\
+\texttt{npm/npm} & 14,211 & $\mathbf{-0.466}$ & $<0.001$ & $\mathbf{<0.001}$ & $+0.136$ & $0.177$ & $0.240$ & $+0.647^{*}$ & $-0.138^{*}$ & $0.049$ & $3.96$ \\
+\texttt{facebook/react} & 12,211 & $\mathbf{-0.738}$ & $<0.001$ & $\mathbf{<0.001}$ & $\mathbf{-0.387}$ & $<0.001$ & $\mathbf{<0.001}$ & $+1.284^{*}$ & $+0.257^{*}$ & $0.176$ & $4.52$ \\
+\texttt{hashicorp/terraform} & 9,663 & $-0.227$ & $0.076$ & $0.103$ & $\mathbf{+0.459}$ & $<0.001$ & $\mathbf{<0.001}$ & $+1.337^{*}$ & $-0.005$ & $0.175$ & $4.55$ \\
+\texttt{sveltejs/svelte} & 6,955 & $\mathbf{-0.461}$ & $<0.001$ & $\mathbf{<0.001}$ & $\mathbf{-0.377}$ & $0.004$ & $\mathbf{0.007}$ & $+0.981^{*}$ & $+0.243^{*}$ & $0.107$ & $3.80$ \\
+\texttt{prometheus/prometheus} & 5,313 & $\mathbf{-0.821}$ & $<0.001$ & $\mathbf{<0.001}$ & $-0.353$ & $0.034$ & $0.054$ & $+1.238^{*}$ & $-0.023$ & $0.145$ & $4.62$ \\
+\texttt{traefik/traefik} & 4,876 & $-0.368$ & $0.055$ & $0.080$ & $\mathbf{+0.525}$ & $<0.001$ & $\mathbf{<0.001}$ & $+1.405^{*}$ & $+0.116^{*}$ & $0.199$ & $4.95$ \\
+\texttt{tailwindlabs/tailwindcss} & 4,821 & $\mathbf{-0.362}$ & $0.004$ & $\mathbf{0.008}$ & $\mathbf{+0.308}$ & $0.004$ & $\mathbf{0.007}$ & $+1.128^{*}$ & $+0.079^{*}$ & $0.213$ & $4.27$ \\
+\texttt{yarnpkg/yarn} & 4,117 & $-0.421$ & $0.045$ & $0.071$ & $-0.125$ & $0.586$ & $0.655$ & $+0.719^{*}$ & $+0.274^{*}$ & $0.067$ & $5.16$ \\
+\texttt{mysqljs/mysql} & 1,859 & $+0.019$ & $0.928$ & $0.928$ & $+0.195$ & $0.333$ & $0.421$ & $+0.663^{*}$ & $+0.248^{*}$ & $0.062$ & $3.61$ \\
+\texttt{supabase/supabase} & 1,809 & $+0.220$ & $0.357$ & $0.424$ & $-0.148$ & $0.449$ & $0.534$ & $+0.981^{*}$ & $+0.191^{*}$ & $0.146$ & $4.56$ \\
+\texttt{outline/outline} & 1,606 & $-0.418$ & $0.163$ & $0.206$ & $-0.094$ & $0.677$ & $0.714$ & $+1.169^{*}$ & $-0.224^{*}$ & $0.172$ & $5.01$ \\
+\texttt{material-components/android} & 954 & $+0.046$ & $0.892$ & $0.928$ & $-0.042$ & $0.900$ & $0.900$ & $+0.818^{*}$ & $+0.215^{*}$ & $0.087$ & $4.08$ \\
+\texttt{nginx/nginx} & 343 & $-0.620$ & $0.527$ & $0.589$ & $+0.768$ & $0.116$ & $0.169$ & $+1.137^{*}$ & $+0.109$ & $0.159$ & $6.83$ \\
+\midrule
+\textbf{HC3 RE Meta ($\mu_{\text{RE}}$)} & \textbf{313,168} & \textbf{$-0.388^{*}$} & \textbf{$<0.001$} & --- & \textbf{$-0.088$} & \textbf{$0.425$} & --- & \textbf{$+1.002^{*}$} & \textbf{$+0.091^{*}$} & \textbf{0.03--0.21} & \textbf{3.6--6.8} \\
+\textbf{BH-Sig.\ ($q < 0.05$)} & --- & \multicolumn{3}{r}{\textbf{11/19 ($11-$)}} & \multicolumn{3}{r}{\textbf{11/19 ($7-, 4+$)}} & \textbf{19/19 ($+$)} & \textbf{16/19} & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+{\par\vspace{3pt}\noindent\footnotesize Note: Bold and $^{*}$ mark BH FDR $q_{\text{HC3}} < 0.05$ ($11/19$ Neg., all negative; $11/19$ Pos., $7-$ and $4+$; $19/19$ Comm., all $+$; $16/19$ Body, $11+$ and $5-$). Uncorrected $p_{\text{HC3}} < 0.05$ holds in $12/19$ Neg.\ and Bonferroni $p < 0.00263$ in $9/19$. Heterogeneity: Neg.\ $I^2 = 86.28\%$ ($Q = 131.2$); Pos.\ $I^2 = 95.67\%$ ($Q = 415.8$); Comm.\ $I^2 = 99.07\%$ ($Q = 1,936.4$); Body $I^2 = 97.78\%$ ($Q = 811.9$).\par}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{Figures/fig3_forest_bugs_vs_nonbugs.png}
+\caption{Per-repository forest plot of $\beta_{\text{Negative}}$ in $\log(\text{hours}+1)$ with HC3 95\% CIs (Full model) and conservative HC3 random-effects meta-analysis diamonds: (a) Non-Bug Issues ($11/19$ BH-significant, all negative; $\mu_{\text{RE}} = -32.2\%, p < 0.001$); (b) Confirmed Bugs ($0/19$ BH-significant; $\mu_{\text{RE}} = -8.7\%, p = 0.091$). Arrows mark CIs extending beyond axis bounds in small cohorts.}
+\label{fig:forest_strata}
+\end{figure}
+
+In Confirmed Bugs (\cref{tab:repo_bugs} and \cref{fig:forest_strata}b), \textbf{0 out of 19} repositories survive BH FDR or Bonferroni correction for Negative polarity in either the Full model (only two reach uncorrected $p_{\text{HC3}} < 0.05$, with opposite signs: \texttt{prometheus} $-1.164, q = 0.242$ and \texttt{nginx} $+1.566, q = 0.278$) or the Pre-Triage model ($0/19$ BH-significant; $1/19$ uncorrected). For Positive bug polarity, \textbf{2/19} repositories survive BH FDR ($q = 0.017$) and Bonferroni in the Full model---both faster closure (\texttt{supabase} $-0.514$, \texttt{outline} $-0.666$)---while \texttt{vscode} ($+0.211$) and \texttt{terraform} ($+0.283$) trend slower ($q = 0.208$). Under directional valence $V_i$, $0/19$ bug cohorts survive BH FDR ($q \ge 0.143$).
+
+In Non-Bug Issues (\cref{tab:repo_nonbugs} and \cref{fig:forest_strata}a), by contrast, \textbf{12/19} repositories reach uncorrected $p_{\text{HC3}} < 0.05$ for Negative polarity, \textbf{11/19} survive BH FDR ($q < 0.05$), and \textbf{9/19} survive Bonferroni---with \textit{every significant slope negative} (ranging from $-0.100$ in \texttt{vscode} to $-0.821$ in \texttt{prometheus}; Pre-Triage: $10/19$ BH-significant, $9-$ and $1+$). Positive non-bugs show $11/19$ BH-significant repositories split across signs ($7$ negative, e.g., \texttt{grafana} $-0.697$, \texttt{node} $-0.586$; $4$ positive, e.g., \texttt{vscode} $+0.342$, \texttt{terraform} $+0.459$, \texttt{traefik} $+0.525$), yielding $I^2 = 95.67\%$ ($Q = 415.8$) and a null pooled average ($-8.4\%$ meta-analysis, $p = 0.425$).
+
+\textbf{Empirical Test of Observable Non-Bug Label Composition.} To evaluate directly whether ticket-type composition accounts for the faster closure of negative non-bug issues, we classified all $313,168$ non-bug issues using their existing GitHub labels into three mutually exclusive groups: (i) \textit{Feature/Enhancement} (\texttt{feature}, \texttt{enhancement}, \texttt{proposal}, \texttt{rfc}, \texttt{request}; $n = 44,481$, $14.2\%$, median closure \textbf{3,015.4 h}); (ii) \textit{Triage/Support/Invalid} (\texttt{question}, \texttt{support}, \texttt{duplicate}, \texttt{invalid}, \texttt{wontfix}, \texttt{needs-more-info}, \texttt{by-design}, \texttt{stale}, etc.; $n = 90,317$, $28.8\%$, median \textbf{89.4 h}); and (iii) \textit{Other/Unlabelled} ($n = 178,370$, $57.0\%$, median \textbf{35.2 h}). Label shares differ sharply by sentiment polarity: \texttt{Positive} non-bugs carry more than twice the share of long-lived feature proposals ($22.80\%$, vs.\ $13.79\%$ Neutral and only $10.54\%$ Negative), whereas \texttt{Negative} non-bugs carry the highest share of triage/support/invalid labels ($33.46\%$, vs.\ $28.74\%$ Neutral and $25.43\%$ Positive). Adding \texttt{is\_feature} and \texttt{is\_triage} (with full random slopes) to the Non-Bug REML LMM (\cref{tab:robustness}) confirms massive duration gaps for feature labels ($\beta = +2.796, p < 0.001$) and attenuates the Negative log-slope by \textbf{30.5\%} in Pre-Triage (from $-0.319$ [$-27.3\%$] to $-0.222$ [$-19.9\%$], $p = 0.002$) and by \textbf{25.3\%} in the Full model (from $-0.399$ [$-32.9\%$] to $-0.298$ [$-25.8\%$], $p < 0.001$). Observable ticket-type labels thus account for roughly a quarter to a third of the non-bug negative-closure gap; because $57.0\%$ of non-bugs carry neither tag (median $35.2\text{ h}$), testing whether the residual $-19.9\%$ reflects unlabelled \texttt{not\_planned} or duplicate closures requires API re-collection of \texttt{state\_reason}.
+
+\begin{table}[htbp]
+\centering
+\caption{Per-repository $\log(\text{closure\_hours}+1)$ OLS summary for All Issues ($N = 386,446$, unified word-boundary bug labels, HC3 SEs).}
+\label{tab:repo_all_summary}
+\begin{adjustbox}{max width=\textwidth}
+\scriptsize
+\setlength{\tabcolsep}{3.1pt}
+\begin{tabular}{@{}lrrrrrrrrrrr@{}}
+\toprule
+\textbf{Repository} & \textbf{$N$} & \textbf{$\beta_{\text{neg}}$} & \textbf{$q_{\text{BH}}$} & \textbf{$\beta_{\text{pos}}$} & \textbf{$q_{\text{BH}}$} & \textbf{$\beta_{\text{comm}}$} & \textbf{$\beta_{\text{body}}$} & \textbf{$\beta_{\text{bug}}$} & \textbf{$R^2$} & \textbf{Cond.} \\
+\midrule
+\texttt{microsoft/vscode} & 154,768 & $\mathbf{-0.095}$ & $\mathbf{<0.001}$ & $\mathbf{+0.346}$ & $\mathbf{<0.001}$ & $+1.011^{*}$ & $+0.020^{*}$ & $+0.810^{*}$ & $0.147$ & $4.69$ \\
+\texttt{grafana/grafana} & 41,039 & $\mathbf{-0.561}$ & $\mathbf{<0.001}$ & $\mathbf{-0.675}$ & $\mathbf{<0.001}$ & $+0.725^{*}$ & $+0.025$ & $+0.507^{*}$ & $0.062$ & $5.92$ \\
+\texttt{angular/angular} & 29,662 & $\mathbf{-0.271}$ & $\mathbf{0.001}$ & $\mathbf{-0.241}$ & $\mathbf{0.004}$ & $+0.972^{*}$ & $+0.147^{*}$ & $+2.687^{*}$ & $0.201$ & $5.04$ \\
+\texttt{ClickHouse/ClickHouse} & 25,513 & $\mathbf{-0.218}$ & $\mathbf{0.045}$ & $\mathbf{-0.282}$ & $\mathbf{0.004}$ & $+0.535^{*}$ & $-0.126^{*}$ & $+0.283^{*}$ & $0.036$ & $5.72$ \\
+\texttt{twbs/bootstrap} & 22,063 & $\mathbf{-0.443}$ & $\mathbf{<0.001}$ & $\mathbf{-0.500}$ & $\mathbf{<0.001}$ & $+0.862^{*}$ & $+0.353^{*}$ & $+0.919^{*}$ & $0.120$ & $9.96$ \\
+\texttt{nodejs/node} & 20,042 & $\mathbf{-0.644}$ & $\mathbf{<0.001}$ & $\mathbf{-0.583}$ & $\mathbf{<0.001}$ & $+1.321^{*}$ & $+0.210^{*}$ & $+0.623^{*}$ & $0.180$ & $5.01$ \\
+\texttt{hashicorp/terraform} & 19,280 & $\mathbf{-0.199}$ & $\mathbf{0.045}$ & $\mathbf{+0.403}$ & $\mathbf{<0.001}$ & $+1.156^{*}$ & $-0.001$ & $+0.638^{*}$ & $0.153$ & $5.09$ \\
+\texttt{npm/npm} & 15,499 & $\mathbf{-0.456}$ & $\mathbf{<0.001}$ & $+0.165$ & $0.103$ & $+0.626^{*}$ & $-0.122^{*}$ & $+1.828^{*}$ & $0.081$ & $4.01$ \\
+\texttt{facebook/react} & 13,494 & $\mathbf{-0.687}$ & $\mathbf{<0.001}$ & $\mathbf{-0.360}$ & $\mathbf{0.001}$ & $+1.301^{*}$ & $+0.225^{*}$ & $+0.477^{*}$ & $0.181$ & $4.61$ \\
+\texttt{sveltejs/svelte} & 8,214 & $\mathbf{-0.410}$ & $\mathbf{<0.001}$ & $\mathbf{-0.366}$ & $\mathbf{0.006}$ & $+0.989^{*}$ & $+0.244^{*}$ & $+1.278^{*}$ & $0.125$ & $4.05$ \\
+\texttt{traefik/traefik} & 6,203 & $\mathbf{-0.389}$ & $\mathbf{0.036}$ & $\mathbf{+0.490}$ & $\mathbf{0.001}$ & $+1.269^{*}$ & $+0.159^{*}$ & $+1.456^{*}$ & $0.233$ & $5.17$ \\
+\texttt{prometheus/prometheus} & 6,032 & $\mathbf{-0.852}$ & $\mathbf{<0.001}$ & $-0.338$ & $0.055$ & $+1.261^{*}$ & $-0.026$ & $+0.096$ & $0.156$ & $4.72$ \\
+\texttt{supabase/supabase} & 5,758 & $+0.045$ & $0.846$ & $\mathbf{-0.356}$ & $\mathbf{0.006}$ & $+0.973^{*}$ & $+0.169^{*}$ & $-0.688^{*}$ & $0.140$ & $5.54$ \\
+\texttt{tailwindlabs/tailwindcss} & 4,862 & $\mathbf{-0.365}$ & $\mathbf{0.008}$ & $\mathbf{+0.295}$ & $\mathbf{0.010}$ & $+1.129^{*}$ & $+0.078^{*}$ & $+1.584^{*}$ & $0.218$ & $11.06$ \\
+\texttt{yarnpkg/yarn} & 4,609 & $-0.394$ & $0.064$ & $-0.121$ & $0.592$ & $+0.744^{*}$ & $+0.301^{*}$ & $+0.722^{*}$ & $0.083$ & $5.39$ \\
+\texttt{outline/outline} & 4,182 & $-0.117$ & $0.647$ & $-0.281$ & $0.102$ & $+0.903^{*}$ & $-0.236^{*}$ & $-1.931^{*}$ & $0.240$ & $5.62$ \\
+\texttt{material-components/android} & 2,810 & $+0.139$ & $0.683$ & $-0.209$ & $0.449$ & $+0.738^{*}$ & $+0.147^{*}$ & $+0.225$ & $0.078$ & $6.32$ \\
+\texttt{mysqljs/mysql} & 1,924 & $+0.025$ & $0.928$ & $+0.196$ & $0.366$ & $+0.660^{*}$ & $+0.224^{*}$ & $+1.986^{*}$ & $0.078$ & $5.96$ \\
+\texttt{nginx/nginx} & 492 & $-0.070$ & $0.928$ & $+0.805$ & $0.091$ & $+1.175^{*}$ & $+0.048$ & $-0.147$ & $0.162$ & $7.15$ \\
+\midrule
+\textbf{BH-Sig.\ ($q < 0.05$)} & \textbf{386,446} & \multicolumn{2}{r}{\textbf{13/19 ($13-$)}} & \multicolumn{2}{r}{\textbf{12/19 ($8-, 4+$)}} & \textbf{19/19} & \textbf{15/19} & \textbf{16/19} & \textbf{0.04--0.24} & \textbf{4.0--11.1} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+{\par\vspace{3pt}\noindent\footnotesize Note: Every repository estimated under identical word-boundary \texttt{is\_bug} labels (all Condition Numbers $\le 11.06$). Bold and $^{*}$ mark BH FDR $q_{\text{HC3}} < 0.05$ consistently across every column: $19/19$ Comm.\ ($+$), $15/19$ Body ($12+, 3-$), and $16/19$ \texttt{is\_bug} ($14+, 2-$; in \texttt{material-components/android}, $\beta_{\text{bug}} = +0.225$ has $p_{\text{HC3}} = 0.046$ but $q_{\text{BH}} = 0.052$, so it is unstarred).\par}
+\end{table}
+
+\textbf{Univariate Polarity Audit and Covariate Confounding.} \cref{fig:polarity_dist} compares unadjusted closure times across polarity classes on confirmed bugs ($n = 73,278$) and shows polarity shares across strata. Pooled bug medians are $258.8\text{ h}$ for \texttt{Negative} ($n = 4,024$), $261.3\text{ h}$ for \texttt{Neutral} ($n = 67,155$), and $335.4\text{ h}$ for \texttt{Positive} ($n = 2,099$; $+28.4\%$ above Neutral). Kruskal--Wallis detects a small global shift ($H = 10.58, p = 0.005$): Mann--Whitney U shows no difference between Negative and Neutral ($z = 0.51, p = 0.609$, Cliff's $\delta = +0.005$) and a negligible-magnitude difference between Positive and Neutral ($z = 3.23, p = 0.0012$, $\delta = +0.041$). That raw Positive gap vanishes in multivariable models because Positive bug reports have $39\%$ longer median bodies ($582$ vs.\ $419$ chars) and $24\%$ more comments ($5.55$ vs.\ $4.48$) than Neutral bugs; controlling for repository intercepts and observable covariates eliminates the gap in both Pre-Triage LMM ($+5.0\%, p = 0.651$) and Full LMM ($-9.4\%, p = 0.323$).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{Figures/fig4_polarity_distributions.png}
+\caption{Univariate polarity audit on word-boundary labels: (a) median vs.\ mean bug closure hours by polarity class with Kruskal--Wallis and Mann--Whitney Cliff's $\delta$ diagnostics ($n = 73,278$); (b) polarity class shares in Confirmed Bugs vs.\ Non-Bug Issues ($N = 386,446$).}
+\label{fig:polarity_dist}
+\end{figure}
+
+\subsection{RQ2 and RQ3: Structural Covariates, Robustness, and Functional-Form Sensitivity}
+
+\cref{fig:struct_comp}a displays per-repository HC3 slopes for $\log(\text{comments}+1)_z$ and $\log(\text{body\_length}+1)_z$ across all 19 bug cohorts (filled markers indicate BH FDR $q_{\text{HC3}} < 0.05$), while \cref{fig:struct_comp}b and \cref{tab:robustness} synthesize our complete robustness and RQ3 sensitivity audit.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{Figures/fig5_structural_and_compression.png}
+\caption{Structural correlates and functional-form sensitivity: (a) per-repository $\log(\text{comments}+1)_z$ vs.\ $\log(\text{body\_length}+1)_z$ slopes in Confirmed Bugs (HC3 95\% CIs; filled markers denote BH $q_{\text{HC3}} < 0.05$, hollow markers $q \ge 0.05$); (b) broad mechanical compression of linear-hour OLS Mean $|\beta|$ under repository-level $\le P_{95}$ trimming across all three predictors.}
+\label{fig:struct_comp}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Synthesis of Confirmed Bugs ($n = 73,278$), Non-Bugs ($n = 313,168$), and All Issues ($N = 386,446$) across specifications and sensitivity audits.}
+\label{tab:robustness}
+\begin{adjustbox}{max width=\textwidth}
+\scriptsize
+\setlength{\tabcolsep}{2.0pt}
+\begin{tabular}{@{}lllrrr@{}}
+\toprule
+\textbf{Specification / Sensitivity} & \textbf{Outcome / Sample} & \textbf{Sentiment Estimate} & \textbf{95\% CI / Note} & \textbf{Comm.} & \textbf{Body} \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Panel A: Confirmed Bugs Only ($n = 73,278$)}} \\
+\textbf{Primary Pre-Triage (HC3 RE Meta)} & $\log(\text{h}+1)$, 19 repos & Neg: $+2.1\%$ ($p{=}0.718$) & $[-8.6, +14.0]$; Eq.\ $\pm\ln 1.15$ & --- & $+28.2\%^{*}$ \\
+\textbf{Primary Pre-Triage (REML LMM)} & $\log(\text{h}+1)$, 100\% & Val: $+0.6\%$ ($p{=}0.930$) & $[-12.0, +15.0]$; Eq.\ $\pm\ln 1.15$ & --- & $+34.1\%^{*}$ \\
+Pre-Triage (Minutes Scale, LMM) & $\log(\text{min}+1)$, 100\% & Neg: $+2.5\%$ ($p{=}0.648$) & $[-7.7, +13.7]$; non-sing., Eq. & --- & $+39.3\%^{*}$ \\
+Pre-Triage (17 Repos, non-sparse) & $\log(\text{h}+1)$, $72,986$ & Neg: $+2.8\%$ ($p{=}0.531$) & $[-5.6, +11.9]$; boundary$^{\dagger}$ & --- & $+36.4\%^{*}$ \\
+Pre-Triage Median QReg ($\tau{=}0.50$) & $\log(\text{h}+1)$, Repo FE & Neg: $+7.0\%$ ($p{=}0.287$) & Pos: $+15.8\%$ ($p{=}0.093$) & --- & $+60.1\%^{*}$ \\
+Post-Triage Full (HC3 Meta, Neg) & $\log(\text{h}+1)$, 19 repos & Neg: $-8.7\%$ ($p{=}0.091$) & $[-17.8, +1.5]$; $0/19$ BH & $+134.7\%^{*}$ & $+14.7\%^{*}$ \\
+Post-Triage Full (HC3 Meta, $V_i$) & $\log(\text{h}+1)$, 19 repos & Val: $-0.1\%$ ($p{=}0.989$) & $[-10.8, +12.0]$; Eq.\ $\pm\ln 1.15$ & $+134.7\%^{*}$ & $+14.7\%^{*}$ \\
+Post-Triage Full (LMM, Polarity) & $\log(\text{h}+1)$, 100\% & Neg: $-9.5\%$ ($p{=}0.015^{\dagger}$) & $[-16.6, -1.9]$; boundary$^{\dagger}$ & $+145.1\%^{*}$ & $+17.4\%^{*}$ \\
+Post-Triage Median QReg ($\tau{=}0.50$) & $\log(\text{h}+1)$, Repo FE & Neg: $-10.5\%$ ($p{=}0.055$) & Pos: $-1.8\%$ ($p{=}0.821$) & $+160.1\%^{*}$ & $+28.3\%^{*}$ \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Panel B: Non-Bug Issues ($n = 313,168$)}} \\
+Pre-Triage (REML LMM / HC3 Meta) & $\log(\text{h}+1)$, 100\% & Neg: $-27.3\%$ ($p{<}0.001$) & Meta: $-26.3\%$ ($p{<}0.001$) & --- & $+29.1\%^{*}$ \\
+\textbf{Pre-Triage Label-Adj.\ ($+$Feat./Tri.)} & $\log(\text{h}+1)$, 100\% & Neg: $-19.9\%$ ($p{=}0.002$) & $[-30.4, -7.8]$; $-30.5\%$ atten. & --- & $+27.3\%^{*}$ \\
+Pre-Triage (Minutes / 17 Repos) & $\log(\text{min}+1)$ / 17r & $-30.2\%$ / $-26.9\%$ & Both $p < 0.001$ & --- & $+36.2\%^{*}$ \\
+Post-Triage Full (Raw / Label-Adj.) & $\log(\text{h}+1)$, 100\% & $-32.9\%$ / $-25.8\%$ & Both $p < 0.001$; $11/19$ BH & $+172.8\%^{*}$ & $+11.5\%^{*}$ \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Panel C: Linear-Scale $\le P_{95}$ Sensitivity Audit (Valence Z-Score $V_z$)}} \\
+Bugs: Unfiltered vs.\ $\le P_{95}$ OLS & Raw h, $73.3\text{k} \to 68.9\text{k}$ & $149.4 \to 64.7\text{ h}$ ($-56.7\%$) & $21.3\%$ bugs lost in \texttt{npm} & $-54.0\%$ & $-47.5\%$ \\
+All Issues: Unfiltered vs.\ $\le P_{95}$ & Raw h, $386\text{k} \to 367\text{k}$ & $137.8 \to 59.9\text{ h}$ ($-56.5\%$) & HC3 sig.\ unchanged ($5/19$) & $-62.8\%$ & $-53.5\%$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+{\par\vspace{3pt}\noindent\footnotesize Note: $^{*}$ denotes $p < 0.05$; $^{\dagger}$ denotes boundary-singular random slope ($\hat{\sigma}_u < 0.005$). ``17 Repos'' excludes sparse-bug repositories (\texttt{bootstrap} $1.1\%$, \texttt{tailwindcss} $0.8\%$). ``Label-Adj.'' adds \texttt{is\_feature} and \texttt{is\_triage} with repository random slopes. Eq.\ $\pm\ln 1.15$ indicates TOST $p < 0.05$ inside $[-13.0\%, +15.0\%]$.\par}
+\end{table}
+
+\textbf{Description Length and Discussion Volume Under Full Random Slopes (RQ2).} Adding repository random slopes for observable ticket covariates reconciles the LMM and meta-analytic estimates while producing realistic cross-project uncertainty intervals. In Confirmed Bugs, post-triage discussion volume ($\log(\text{comments}+1)_z$) remains the largest observable co-determinant: $+145.1\%$/SD in the full-random-slopes LMM ($95\%$ CI $[+112.0\%, +183.4\%]$, $\hat{\sigma}_u = 0.301$), matching HC3 RE meta-analysis ($+134.7\%$/SD, $95\%$ prediction interval $[+52.4\%, +261.1\%]$, positive in $19/19$ and BH-significant in $18/19$ projects) and median quantile regression ($+160.1\%$/SD). Initial description length ($\log(\text{body\_length}+1)_z$)---a coarse observable measure of report verbosity rather than direct technical complexity---exhibits a substantial positive pooled association in Confirmed Bugs: $+33.9\%$/SD Pre-Triage ($95\%$ CI $[+15.0\%, +56.0\%]$, $p = 0.001$; meta-analysis $+28.2\%$) and $+17.4\%$/SD Full ($95\%$ CI $[+3.1\%, +33.5\%]$, $p = 0.015$; meta-analysis $+14.7\%, p = 0.035$). Yet \cref{fig:struct_comp}a confirms strong cross-repository sign heterogeneity ($I^2 = 97.13\%$, $95\%$ prediction interval $[-34.7\%, +101.3\%]$): longer bug reports close slower in 8 BH-significant projects (e.g., \texttt{yarn} $+0.598$, \texttt{vscode} $+0.446$, \texttt{angular} $+0.386$) but \textit{faster} in 2 BH-significant projects (\texttt{ClickHouse} $-0.179$, \texttt{outline} $-0.219$). In All Issues, confirmed bugs close $+152.9\%$ slower pre-triage ($95\%$ CI $[+50.0\%, +326.5\%]$, $\hat{\sigma}_u = 1.150$) and $+99.9\%$ slower in the Full model ($95\%$ CI $[+26.0\%, +217.2\%]$, $\hat{\sigma}_u = 1.014$, matching meta-analysis $+99.2\%$).
+
+\textbf{Outcome Scaling, Sparse-Repo Exclusion, and Linear $\le P_{95}$ Compression (RQ3).} \cref{tab:robustness} demonstrates that our conclusions are robust across outcome transformations and repository exclusions. Switching from $\log(\text{hours}+1)$ to $\log(\text{minutes}+1)$ preserves every conclusion---and actually removes the boundary singularity on Bugs Pre-Triage Negative ($+2.5\%, SE = 0.053, p = 0.648, \hat{\sigma}_u = 0.055$, TOST $\pm\ln 1.15$ $p = 0.015$; Bugs Pre-Triage Valence $+1.2\%, p = 0.875$, $p_{\text{TOST}} = 0.044$; Non-Bugs Pre-Triage Negative $-30.2\%, p < 0.001$). Excluding the two sparse-bug repositories (\texttt{bootstrap} $1.1\%$, \texttt{tailwindcss} $0.8\%$) alters estimates by less than $0.4$ percentage points (Bugs Pre-Triage $+2.8\%, p = 0.531$; Non-Bugs Pre-Triage $-26.9\%, p < 0.001$). By contrast, \cref{fig:struct_comp}b shows that trimming raw linear hours at repository-level $\le P_{95}$ compresses Mean $|\beta|$ broadly across \textit{all} predictors---$-56.5\%$ (valence), $-62.8\%$ (comments), and $-53.5\%$ (body length) in All Issues while leaving HC3 valence significance unchanged ($5/19 \to 5/19$), and $-56.7\%$, $-54.0\%$, $-47.5\%$ in Bugs while unevenly discarding $6.0\%$ of bugs overall and $21.3\%$ of bugs in \texttt{npm/npm} ($1,288 \to 1,014$). Full-data $\log(Y+1)$ hierarchical and quantile specifications avoid this dependent-variable truncation distortion.
+
+\subsection{Summary of Confirmatory Testing (RQ1) and Exploratory Findings (RQ2--RQ3)}
+
+\begin{itemize}
+    \item \textbf{Confirmatory RQ1 ($\mathbf{H_0}$ vs.\ $\mathbf{H_1}$ in Confirmed Bugs):} Across $n = 73,278$ confirmed bugs, we \textbf{fail to reject $\mathbf{H_0}$} in our primary Pre-Triage specification for Negative polarity ($+2.1\%, p = 0.718$ under conservative HC3 RE meta-analysis; $+2.7\%, p = 0.540$ in boundary-singular LMM), Positive polarity ($+5.0\%, p = 0.651$), and directional valence ($+0.6\%, p = 0.930$). Companion TOST tests reject average pre-triage effects outside $\pm\ln(1.15)$ ($[-13.0\%, +15.0\%]$) for Negative polarity ($p_{\text{TOST}} = 0.018$, meta-analysis; $0.015$ on minutes scale) and Valence ($p_{\text{TOST}} = 0.025$ LMM; $0.017$ meta-analysis), though equivalence fails at $\pm\ln(1.10)$ ($[-9.1\%, +10.0\%]$) and fails for heterogeneous Positive polarity ($p_{\text{TOST}} = 0.198$). In the post-triage sensitivity model (+ comments), the credible non-singular HC3 RE meta-analysis ($-8.7\%, p = 0.091$), median quantile regression ($-10.5\%, p = 0.055$), and all 19 per-repository BH-adjusted tests ($0/19$) fail to reject $\mathbf{H_0}$ for Negative polarity, whereas $2/19$ projects (\texttt{supabase}, \texttt{outline}) exhibit BH-significant faster Positive bug closure.
+    \item \textbf{Exploratory RQ2 (Strata Divergence and Structural Correlates):} Non-bug issues ($n = 313,168$) show a large, consistent Negative-closure association ($-27.3\%$ pre-triage, $-32.9\%$ full, $p < 0.001$; $11/19$ BH-significant, all negative), of which roughly $25\%$--$31\%$ is explained by observable feature versus triage labels. Within confirmed bugs, post-triage discussion volume ($+145.1\%$/SD, endogenous) and description length ($+33.9\%$/SD pre-triage, $+17.4\%$/SD full, $I^2 = 97.1\%$ sign heterogeneity) are far stronger correlates than initial sentiment.
+    \item \textbf{Methodological Audit RQ3 (Functional Form):} Conclusions hold identically on $\log(\text{minutes}+1)$ and across 17 non-sparse repositories, whereas linear $\le P_{95}$ trimming broadly compresses all slopes ($48\%$--$63\%$) and discards $21.3\%$ of \texttt{npm} bugs.
+\end{itemize}
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Issue Closure vs.\ Defect Fixing, Triage Selection, and Stratum Divergence}
+\label{sec:closure_vs_fix}
+
+A foundational interpretative boundary governs all results in this study: \textbf{administrative issue closure on GitHub (\texttt{closed\_at}) is not synonymous with verified defect fixing}. Unlike issue trackers that record an explicit \texttt{Fixed} resolution linked to a merged patch, GitHub's \texttt{state == "closed"} event aggregates fundamentally different workflow outcomes: (i) actual engineering fixes merged via commits or pull requests; (ii) duplicate, invalid, out-of-scope, or user-error rejections; (iii) non-reproducible or \texttt{wontfix}/\texttt{not\_planned} dispositions; and (iv) automated stale-bot sweeps. Even inside the \textit{Confirmed Bugs} stratum ($n = 73,278$), closed issues represent a mixture of true code fixes and administrative non-fix closures (e.g., cannot-reproduce, duplicate bugs, or stale backlogs). Consequently, our primary RQ1 results establish bounded neutrality between initial reporter sentiment and \textit{administrative bug closure time} ($+2.1\%$ Negative meta-analysis, $+0.6\%$ Valence LMM, inside $[-13.0\%, +15.0\%]$) rather than measuring pure engineering repair effort. Over $91\%$ of confirmed bug reports are scored as neutral, indicating that routine bug-triage and maintenance queues operate largely independently of opening reporter emotion.
+
+In \textit{Non-Bug Issues} ($n = 313,168$), the distinction between administrative closure and technical defect resolution becomes decisive. Negative non-bug polarity is consistently associated with $-27.3\%$ faster pre-triage closure ($-32.9\%$ full; $11/19$ repositories BH-significant, all negative), yet faster \textit{closure} in this stratum must \textit{not} be interpreted as faster problem solving or preferential maintainer service. Two workflow mechanisms explain why negative non-bugs close more rapidly:
+\begin{enumerate}
+    \item \textit{Observable ticket-type composition:} Our empirical label audit confirms that long-lived feature and enhancement proposals (median closure $3,015.4\text{ h}$) are more than twice as prevalent among Positive non-bugs ($22.8\%$) as among Negative non-bugs ($10.5\%$), whereas explicit triage, support, duplicate, and invalid labels (median closure $89.4\text{ h}$) peak in Negative non-bugs ($33.5\%$). Controlling for these observable tags reduces the pre-triage Negative non-bug log-slope by $30.5\%$ (to $-19.9\%$), confirming that queue composition explains a substantial portion---though not all---of the closure-time gap.
+    \item \textit{Post-submission triage selection and rapid non-fix dismissal:} Because GitHub maintainers apply \texttt{bug} labels \textit{after} submission rather than at creation, frustrated complaints reflecting user error, unsupported environments, or off-topic requests are frequently dismissed administratively without ever receiving a \texttt{bug} label or triggering a code change. Conditioning on confirmed bug status therefore filters out rapid triage rejections, plausibly contributing both to the large positive closure-time gap for confirmed bugs ($+152.9\%$ pre-triage, $+99.9\%$ full) and to the residual $-19.9\%$ faster closure among unlabelled negative non-bugs (median lifespan $35.2\text{ h}$). In \texttt{bootstrap} ($1.1\%$ bugs) and \texttt{tailwindcss} ($0.8\%$ bugs), many genuine defects remain unlabelled inside the non-bug pool, though excluding both repositories leaves pooled estimates virtually unchanged ($-26.9\%$ vs.\ $-27.3\%$).
+\end{enumerate}
+
+\subsection{Description Length, Discussion Volume, Endogeneity, and Prior Literature}
+
+Across all strata, cumulative discussion volume ($\log(\text{comments}+1)_z$) exhibits the strongest association with closure duration ($+145.1\%$/SD in bugs, $+172.8\%$/SD in non-bugs). Because comments accumulate throughout an issue's open lifespan, this relationship must be interpreted strictly as an \textit{endogenous co-determinant} reflecting both extended diagnostic back-and-forth and simultaneous accumulation over long open windows, never as a unidirectional pre-triage predictor. Initial description length ($\log(\text{body\_length}+1)_z$) is strictly exogenous and exhibits a substantial positive pooled association in bugs ($+33.9\%$/SD pre-triage, $+17.4\%$/SD full), yet it measures \textit{report verbosity} rather than direct technical or code-level complexity (which would require patch churn, modified-file counts, or architectural coupling metrics). Accordingly, \cref{fig:struct_comp}a reveals genuine cross-project sign heterogeneity ($I^2 = 97.1\%$): longer reports close slower in ecosystems like \texttt{vscode}, \texttt{angular}, and \texttt{yarn} (where verbosity often signals multi-component failure narratives), but close \textit{faster} in \texttt{ClickHouse} and \texttt{outline} (where thorough, structured reproduction templates expedite triage).
+
+Our findings also clarify comparisons with prior affective software engineering literature. \citet{ortu2015bullies} examined comment-level emotions and politeness on Apache Jira defects verified as \texttt{Fixed}, finding that positive emotions (\texttt{JOY}, \texttt{LOVE}) coincided with faster fixes while politeness showed a non-linear pattern in which low-politeness threads also concluded quickly with fewer messages and participants. Our GitHub analysis examines opening issue-body sentiment against administrative closure time rather than comment threads on verified code fixes, and does not contradict comment-thread politeness effects in Jira or project-level toxicity--resolution-rate links \citep{sarker2025landscape, imran2026toxicity}; rather, it uncovers a complementary structural distinction: in confirmed bug reports, opening affective tone shows near-zero pre-triage association with administrative closure speed, whereas in non-bug queues, negative opening tone coincides with rapid closure, partly reflecting triage/support/invalid dismissals and queue composition rather than defect-fixing acceleration.
+
+\subsection{Threats to Validity and Limitations}
+\label{sec:threats}
+
+Following \citet{wohlin2012experimentation}, we identify four categories of threats to validity:
+
+\begin{itemize}
+    \item \textbf{Construct Validity (Unvalidated Gold-Standard $F_1$, Attenuation Bias, Proxy Length, and Preprocessing Artifacts):} First, although \texttt{stackoverflow-\allowbreak roberta-\allowbreak base-\allowbreak sentiment} is fine-tuned on software engineering text and passed our qualitative sanity check on \texttt{nginx/nginx}, we have not conducted a manual gold-standard annotation ($200$--$300$ issues) to measure precision, recall, macro-$F_1$, and inter-rater Cohen's $\kappa$ on GitHub issue bodies. Critically, non-differential misclassification in the minority Negative ($5.5\%$ of bugs) and Positive ($2.9\%$) classes attenuates regression slopes toward zero; \textit{this attenuation biases TOST equivalence tests in favor of declaring practical equivalence}, meaning our $[-13.0\%, +15.0\%]$ equivalence findings remain contingent on classifier fidelity and require gold-standard validation in future work. Second, our paired $N = 1,500$ ablation (\texttt{test\_undefined\_prefix.py}) directly tested the stage-9 ingestion \texttt{"undefined"} prefix and confirmed negligible distortion ($97.92\%$ corpus-weighted agreement, $\kappa = 0.917$, valence $r = 0.984$, no negative polarity bias; stripping the prefix nudges weighted Negative from $6.88\%$ to $7.90\%$ and Neutral from $86.77\%$ to $85.33\%$). However, the three remaining regex edge cases (\texttt{/\#+.*/} truncating inline \texttt{\#1234} references, \texttt{/<[\textasciicircum>]*>?/} stripping text after unclosed \texttt{<} operators, and stage 8 stripping \texttt{snake\_case} underscores) remain baked into archived texts; future replications should re-scrape raw bodies with line-anchored headers (\texttt{\textasciicircum\#+\textbackslash s+}), balanced HTML parsing, and clean string handling (implemented in \texttt{collect\_issues.js}). Third, \texttt{body\_length} captures opening description length rather than true technical complexity, and scoring only the opening body omits emotional escalation in subsequent comment threads \citep{imran2026toxicity}.
+    \item \textbf{Internal Validity (Observational Design, Triage Selection, and Closure vs.\ Fixing):} Because this study is observational (per-repository $R^2 \in [0.021, 0.240]$), all estimates reflect statistical associations rather than causal effects. We addressed post-treatment comment endogeneity by designating the strictly exogenous Pre-Triage model as primary, yet the \texttt{is\_bug} stratum itself reflects post-submission maintainer triage selection. Crucially, GitHub's \texttt{state == "closed"} timestamp conflates actual defect fixing (merged code commits or pull requests) with \texttt{not\_planned}, duplicate, invalid, cannot-reproduce, and stale-bot closures; while our observable label-composition test explained $25\%$--$31\%$ of the non-bug negative gap, isolating verified code fixes from administrative dismissals requires API re-collection of \texttt{state\_reason} and linked closing pull requests.
+    \item \textbf{External Validity:} Our 19 repositories represent large, mature, well-governed OSS projects; dynamics may differ in smaller single-maintainer projects, corporate trackers, or safety-critical domains.
+    \item \textbf{Conclusion Validity:} Even on $\log(Y+1)$, residuals depart from strict normality, and Negative random slopes hit the zero-variance boundary in two bug LMMs ($\hat{\sigma}_u < 0.005$). We mitigated false precision by adding full random slopes for every covariate (cross-validated against \texttt{statsmodels.MixedLM}), elevating non-singular HC3 random-effects meta-analysis as a conservative benchmark, and verifying stability across $\log(\text{minutes}+1)$, 17 non-sparse repositories, BH FDR control, and median quantile regression.
+\end{itemize}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+This study examined the association between initial reporter sentiment polarity, observable ticket covariates (description length and discussion volume), and administrative issue closure duration across $N = 386,446$ closed issues from 19 open-source GitHub repositories using word-boundary bug stratification, full-random-slopes REML mixed-effects modeling on $\log(\text{closure\_hours}+1)$, conservative HC3 random-effects meta-analysis, and TOST equivalence testing.
+
+Our results establish a sharp structural divergence between confirmed bug queues and non-bug queues---while emphasizing that GitHub closure duration reflects administrative closure rather than verified defect fixing alone. For our primary confirmatory hypotheses ($\mathbf{H_0}$ vs.\ $\mathbf{H_1}$) on \textbf{confirmed bug reports} ($n = 73,278$), we fail to reject $\mathbf{H_0}$ in the strictly exogenous pre-triage specification for negative polarity ($+2.1\%, p = 0.718$ under non-singular HC3 meta-analysis), positive polarity ($+5.0\%, p = 0.651$), and directional valence ($+0.6\%, p = 0.930$ in REML LMM), and TOST rejects average pre-triage effects outside $\pm\ln(1.15)$ ($[-13.0\%, +15.0\%]$, $p_{\text{TOST}} \le 0.025$) for negative polarity and valence---while equivalence does not hold at $\pm\ln(1.10)$ or for heterogeneous positive polarity ($-40\%$ to $-49\%$ faster in \texttt{supabase} and \texttt{outline}, non-significant pooled). Conditioning on post-triage comment volume yields a modest negative partial slope that fails to reject $\mathbf{H_0}$ under credible non-singular estimators ($-8.7\%, p = 0.091$ meta-analysis; $-10.5\%, p = 0.055$ median quantile regression; $0/19$ projects FDR-significant). A paired $N = 1,500$ ablation further confirms that the ingestion-time \texttt{"undefined"} prefix did not bias polarity labels ($97.92\%$ corpus-weighted agreement, $\kappa = 0.917$). In \textbf{non-bug issues} ($n = 313,168$), however, negative polarity is robustly associated with faster administrative closure ($-27.3\%$ pre-triage, $-32.9\%$ full, $p < 0.001$; $11/19$ repositories FDR-significant, all negative); observable feature versus triage labels account for $25\%$--$31\%$ of this association, while the remaining gap likely reflects unlabelled non-fix dismissals and post-submission selection into the bug stratum. Across confirmed bugs, post-triage discussion volume ($+145.1\%$/SD, endogenous) and initial description length ($+33.9\%$/SD pre-triage, $+17.4\%$/SD full, with strong cross-project sign heterogeneity) are far stronger correlates of closure time than initial sentiment, and linear $\le P_{95}$ trimming broadly compresses all slopes ($48\%$--$63\%$) while discarding up to $21.3\%$ of project bugs.
+
+For practitioners, automated triage models for confirmed bug queues should prioritize report detail, reproduction completeness, and early discussion trajectory rather than initial reporter tone. Future work should perform manual gold-standard validation of SE transformer labels on GitHub issue bodies to bound misclassification attenuation, re-collect raw bodies with corrected sanitization regexes alongside GitHub \texttt{state\_reason} (\texttt{completed} vs.\ \texttt{not\_planned}) and linked closing pull requests to separate verified defect fixes from administrative closures, and model comment-thread affective trajectories within survival-analysis frameworks.
+
+\hfill
+
+\noindent\textit{Data and Code Availability:} \\All 19 evaluated JSONL datasets (collected 2026-10-31, covering issues created 2010-03-06 through 2026-10-31; \texttt{microsoft/vscode} stored in two shards merged automatically at load), the unified econometric engine (\texttt{analyze\_v2.py}), structured outputs (\texttt{results\_v2.json}), plotting script (\texttt{plot\_v2.py}), paired \texttt{"undefined"} prefix ablation script and outputs (\texttt{test\_undefined\_prefix.py}, \texttt{undefined\_ablation\_results.json}), qualitative audit script (\texttt{compare\_nginx\_models.py}), inference notebook (\texttt{RoBERTa.ipynb}), and ingestion script (\texttt{collect\_issues.js}) are publicly archived at \url{https://github.com/filiP9519/RoBERTa2.2}.
+
+\vspace{0.5em}
+\noindent\begin{minipage}{\linewidth}
+\noindent\textit{Acknowledgments} \\The authors thank doc.\ Ing.\ Radek \v{S}ilhav\'y, Ph.D., Faculty of Applied Informatics, Tomas Bata University in Zl\'in, for his supervision and methodological guidance in Experimental Software Engineering (AP9SI/AK9SI).
+
+\vspace{0.5em}
+\noindent\textit{Disclosure statement:} \\No potential conflict of interest is reported by the authors.
+\end{minipage}
+
+\printbibliography
+
+\end{document}
