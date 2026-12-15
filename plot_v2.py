@@ -113,7 +113,7 @@ def plot_fig2_lmm_equivalence(res):
     ax1.set_yticklabels([r[0] for r in rows_a], fontsize=9.6, fontweight="bold", color="#1E293B")
     ax1.set_xlim(-44, 54)
     ax1.tick_params(axis="x", labelsize=9.8)
-    ax1.set_xlabel("Geometric-Mean Resolution Change (%)", fontsize=10.0, fontweight="bold", color="#1E293B")
+    ax1.set_xlabel("Geometric-Mean Closure Time Change (%)", fontsize=10.0, fontweight="bold", color="#1E293B")
     ax1.set_title("(a) Sentiment Estimates & TOST Equivalence", fontsize=10.6, fontweight="bold", pad=10, color="#0F172A")
     ax1.legend(loc="upper center", bbox_to_anchor=(0.48, -0.18), ncol=1, fontsize=9.0,
                frameon=True, facecolor=C_BG, edgecolor="#CBD5E1")
@@ -147,7 +147,7 @@ def plot_fig2_lmm_equivalence(res):
     ax2.set_yticklabels([x[0] for x in items_b], fontsize=9.4, fontweight="bold", color="#1E293B")
     ax2.set_xlim(-35, 255)
     ax2.tick_params(axis="x", labelsize=9.8)
-    ax2.set_xlabel("Resolution Time Change in Bugs (%)", fontsize=10.0, fontweight="bold", color="#1E293B")
+    ax2.set_xlabel("Closure Time Change in Bugs (%)", fontsize=10.0, fontweight="bold", color="#1E293B")
     ax2.set_title("(b) Effect Scale in Bugs (Random Slopes)", fontsize=10.6, fontweight="bold", pad=10, color="#0F172A")
 
     out = os.path.join(OUT_DIR, "fig2_lmm_equivalence.png")
@@ -284,9 +284,9 @@ def plot_fig4_polarity(res):
              bbox=dict(boxstyle="round,pad=0.30", facecolor=C_BG, edgecolor="#CBD5E1"))
     ax1.set_xticks(x)
     ax1.set_xticklabels(cats, fontsize=9.5, fontweight="bold", color="#1E293B")
-    ax1.set_ylabel("Resolution Time (Hours)", fontsize=10.2, fontweight="bold", color="#1E293B")
+    ax1.set_ylabel("Closure Time (Hours)", fontsize=10.2, fontweight="bold", color="#1E293B")
     ax1.set_ylim(0, 5400)
-    ax1.set_title("(a) Bug Resolution Time by Polarity (n = 73,278)", fontsize=10.6, fontweight="bold", pad=8, color="#0F172A")
+    ax1.set_title("(a) Bug Closure Time by Polarity (n = 73,278)", fontsize=10.6, fontweight="bold", pad=8, color="#0F172A")
     ax1.legend(loc="upper right", fontsize=8.8, frameon=True, facecolor=C_BG, edgecolor="#CBD5E1")
 
     style_ax(ax2, grid="y")
