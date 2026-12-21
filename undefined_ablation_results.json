@@ -1,0 +1,236 @@
+{
+  "model": "Cloudy1225/stackoverflow-roberta-base-sentiment",
+  "seed": 42,
+  "n_sample": 1500,
+  "n_per_class": 500,
+  "corpus_counts": {
+    "neutral": 335310,
+    "positive": 24545,
+    "negative": 26591
+  },
+  "reproduction_vs_archived_pct": 100.0,
+  "stratified_agreement_pct": 97.6,
+  "stratified_kappa": 0.964,
+  "population_weighted_agreement_pct": 97.91742908452929,
+  "population_weighted_kappa": 0.9166650513646705,
+  "confusion_matrix_with_rows_without_cols": {
+    "negative": {
+      "negative": 484,
+      "neutral": 14,
+      "positive": 2
+    },
+    "neutral": {
+      "negative": 7,
+      "neutral": 490,
+      "positive": 3
+    },
+    "positive": {
+      "negative": 2,
+      "neutral": 8,
+      "positive": 490
+    }
+  },
+  "population_dist_with_pct": {
+    "negative": 6.880909622560462,
+    "neutral": 86.76762083188855,
+    "positive": 6.351469545550995
+  },
+  "population_dist_without_pct": {
+    "negative": 7.90087308446717,
+    "neutral": 85.32655739741128,
+    "positive": 6.772569518121549
+  },
+  "valence_corr_strat": 0.9840540849512442,
+  "mean_abs_delta_valence_strat": 0.037734002927939096,
+  "mean_abs_delta_valence_pop": 0.02120572913649561,
+  "n_flips_total": 36,
+  "subgroups": {
+    "short_lt_100": {
+      "n": 78,
+      "strat_agree_pct": 97.43589743589743,
+      "strat_kappa": 0.957095709570957,
+      "pop_agree_pct": 95.53388763154193,
+      "pop_kappa": 0.7176421309583981
+    },
+    "medium_100_499": {
+      "n": 741,
+      "strat_agree_pct": 97.43589743589743,
+      "strat_kappa": 0.9615304745093967,
+      "pop_agree_pct": 97.14552332233755,
+      "pop_kappa": 0.892510969963812
+    },
+    "long_ge_500": {
+      "n": 681,
+      "strat_agree_pct": 97.79735682819383,
+      "strat_kappa": 0.9669505179855185,
+      "pop_agree_pct": 99.17940639990734,
+      "pop_kappa": 0.9669229277674284
+    },
+    "bugs_only": {
+      "n": 212,
+      "strat_agree_pct": 97.64150943396227,
+      "strat_kappa": 0.9618485459257126,
+      "pop_agree_pct": 98.01321976768635,
+      "pop_kappa": 0.8711697559641818
+    },
+    "nonbugs_only": {
+      "n": 1288,
+      "strat_agree_pct": 97.59316770186335,
+      "strat_kappa": 0.963844861058793,
+      "pop_agree_pct": 97.89423443596252,
+      "pop_kappa": 0.9224438089414556
+    }
+  },
+  "sample_flips": [
+    {
+      "repo": "angular_angular",
+      "number": 38277,
+      "clean_len": 185,
+      "with_label": "negative",
+      "with_score": 0.6754,
+      "without_label": "neutral",
+      "without_score": 0.5319,
+      "excerpt": "how to find the reason why after sometime Zone.currentTask return null and then Angular app will be freeze until I will close the tab. Unfortunately there is no"
+    },
+    {
+      "repo": "ClickHouse_ClickHouse",
+      "number": 51999,
+      "clean_len": 317,
+      "with_label": "negative",
+      "with_score": 0.537,
+      "without_label": "neutral",
+      "without_score": 0.7516,
+      "excerpt": "Hi all, I'm trying to figure why ClickHouse would read the column 'MyDict' content even when the WHERE is always false. I thought ClickHouse would read only whe"
+    },
+    {
+      "repo": "npm_npm",
+      "number": 15957,
+      "clean_len": 1098,
+      "with_label": "negative",
+      "with_score": 0.5234,
+      "without_label": "neutral",
+      "without_score": 0.5754,
+      "excerpt": "I am developing user management system( on my own computer.After while some time in the process while i am running my server using 'npm start' in my command pro"
+    },
+    {
+      "repo": "microsoft_vscode",
+      "number": 39115,
+      "clean_len": 182,
+      "with_label": "negative",
+      "with_score": 0.6915,
+      "without_label": "neutral",
+      "without_score": 0.9416,
+      "excerpt": "- VSCode Version: Version 1.18.1 - OS Version: Arch linux My user settings: But the indention for .js and .json files are still using 4 space indentation. What'"
+    },
+    {
+      "repo": "microsoft_vscode",
+      "number": 32484,
+      "clean_len": 405,
+      "with_label": "negative",
+      "with_score": 0.5369,
+      "without_label": "neutral",
+      "without_score": 0.7096,
+      "excerpt": "Report Issues to prefill these. --> - VSCode Version: 1.15 - OS Version: win7x64 Can someone tell, what setting is responsible for highlighting the \"next label\""
+    },
+    {
+      "repo": "microsoft_vscode",
+      "number": 125322,
+      "clean_len": 353,
+      "with_label": "negative",
+      "with_score": 0.7363,
+      "without_label": "neutral",
+      "without_score": 0.5869,
+      "excerpt": "STR: - Opening fresh VS Code instance - Open Extensions in sidebar STR 2: Same happens when opening a project folder; even though I didn't install any extension"
+    },
+    {
+      "repo": "angular_angular",
+      "number": 36685,
+      "clean_len": 1451,
+      "with_label": "negative",
+      "with_score": 0.6474,
+      "without_label": "neutral",
+      "without_score": 0.5812,
+      "excerpt": "I'm pretty sure that I can run custom element built-in provided by the browser on normal web pages, but Angular does not. I found that Angular seems to have rew"
+    },
+    {
+      "repo": "supabase_supabase",
+      "number": 663,
+      "clean_len": 504,
+      "with_label": "negative",
+      "with_score": 0.5159,
+      "without_label": "neutral",
+      "without_score": 0.66,
+      "excerpt": "When attempting to send a magic link, I'm seeing the error . This happens when it's triggered from code (the POST request returns a 500 status code) and from th"
+    },
+    {
+      "repo": "microsoft_vscode",
+      "number": 121364,
+      "clean_len": 1477,
+      "with_label": "negative",
+      "with_score": 0.5186,
+      "without_label": "neutral",
+      "without_score": 0.5916,
+      "excerpt": "Issue Type: Bug Open any project that includes a package json file with scripts defined. Expected -> the npm scripts panel should open in the left hand explorer"
+    },
+    {
+      "repo": "angular_angular",
+      "number": 27878,
+      "clean_len": 580,
+      "with_label": "negative",
+      "with_score": 0.9006,
+      "without_label": "neutral",
+      "without_score": 0.7103,
+      "excerpt": "This feature request is for @angular/service-worker Some Chinese Browsers don't fully support servicer worker. Wechat browser, for example, behaves badly. It ca"
+    },
+    {
+      "repo": "angular_angular",
+      "number": 8401,
+      "clean_len": 397,
+      "with_label": "negative",
+      "with_score": 0.7824,
+      "without_label": "positive",
+      "without_score": 0.7688,
+      "excerpt": "Hi there! requestAnimationFrame called from components (both via window directly and from DOM adapter) returns ZoneTask object instead of a handle id, which is "
+    },
+    {
+      "repo": "angular_angular",
+      "number": 32551,
+      "clean_len": 570,
+      "with_label": "negative",
+      "with_score": 0.6593,
+      "without_label": "positive",
+      "without_score": 0.9205,
+      "excerpt": "I love and enjoy using \"\\\" for private declarations knowing its beauty and benefits. It keeps me reminding what are the properties exposed or not(public/private"
+    },
+    {
+      "repo": "microsoft_vscode",
+      "number": 53088,
+      "clean_len": 1403,
+      "with_label": "negative",
+      "with_score": 0.6709,
+      "without_label": "neutral",
+      "without_score": 0.7213,
+      "excerpt": "Issue Type: Bug This notification pops up every time I open VS Code... It is not bothering me in anything (at least not in my day to day activities) but there i"
+    },
+    {
+      "repo": "react_react",
+      "number": 19430,
+      "clean_len": 1206,
+      "with_label": "negative",
+      "with_score": 0.7978,
+      "without_label": "neutral",
+      "without_score": 0.6115,
+      "excerpt": "I work on an Electron+React+Redux app. It has the following in : const installDevTools = () => { const { default: installExtension, REACTDEVELOPERTOOLS, REDUX_D"
+    },
+    {
+      "repo": "microsoft_vscode",
+      "number": 185220,
+      "clean_len": 905,
+      "with_label": "negative",
+      "with_score": 0.6244,
+      "without_label": "neutral",
+      "without_score": 0.6435,
+      "excerpt": "Issue by @arkalyanms and @dibarbet As I'm typing the diagnostics are constantly flickering from red to fine red to fine red to fine etc. as I type. I find the d"
+    }
+  ]
+}
